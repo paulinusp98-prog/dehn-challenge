@@ -9,7 +9,7 @@ import { minutesOf } from "../data/routines.js";
 
 const week = (tone, days) => `
   <div class="card"><i class="dot ${tone}"></i><div>
-    <strong>${tone === "a" ? "Du" : "Deine Freundin"}</strong>
+    <strong>${tone === "a" ? "Du" : "Buddy"}</strong>
     <div class="mini">${Array.from({ length: 7 }, (_, i) => `<i class="${days.includes(i) ? tone : ""}"></i>`).join("")}</div>
   </div></div>`;
 

@@ -64,7 +64,7 @@ export function today(root, { animate }) {
         ${duo("a", name, mine)}
         ${theirs ? duo("b", other, theirs) : `<button class="duo-item" data-invite>
           <div class="who"><i class="dot b"></i><span>Zu zweit</span></div>
-          <div class="val" style="font-size:15px;font-weight:650;padding:4px 0 3px">Freundin einladen</div></button>`}
+          <div class="val" style="font-size:15px;font-weight:650;padding:4px 0 3px">Buddy einladen</div></button>`}
       </div>
       <p class="status-line">${esc(W.statusText({ sessions: all, me: name, partner: other, today: day }))}</p>
     </section>
@@ -97,7 +97,7 @@ export function today(root, { animate }) {
   root.querySelector("[data-manual]").onclick = openManual;
   const invite = root.querySelector("[data-invite]");
   if (invite) invite.onclick = () => bindShare(openSheet(`<h2>Zu zweit macht’s mehr Spaß</h2>
-    <p class="muted" style="margin-bottom:16px">Deine Freundin erscheint hier nach ihrem ersten Eintrag.</p>${shareCard()}`,
+    <p class="muted" style="margin-bottom:16px">Dein Buddy erscheint hier nach dem ersten Eintrag.</p>${shareCard()}`,
   { label: "Einladen" }).el);
 
   if (animate) countUp(root);

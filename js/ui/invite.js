@@ -13,7 +13,7 @@ export async function copyLink() {
 export const shareCard = () => `
   <div class="card share-card">
     <h3>Einladungslink</h3>
-    <p class="muted small">Schick ihn deiner Freundin. Wer den Link hat, kann mitmachen.</p>
+    <p class="muted small">Schick ihn deinem Buddy. Wer den Link hat, kann mitmachen.</p>
     <p class="linkbox">${esc(inviteLink())}</p>
     <div class="stack">
       ${navigator.share ? `<button class="btn primary" data-share>${icon("share")}Link teilen</button>` : ""}

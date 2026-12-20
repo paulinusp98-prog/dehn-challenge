@@ -56,12 +56,12 @@ Jede macht zuerst alles in **Safari** und legt die App **danach** auf den Home-B
 
 1. Öffne die Adresse aus Schritt 3 in Safari.
 2. Wisch durch die kurze Einführung und tippe auf **Neue Challenge anlegen**.
-3. Tippe auf **Link teilen**, schick den Einladungslink deiner Freundin und gib deinen Namen ein.
+3. Tippe auf **Link teilen**, schick den Einladungslink an deinen Buddy und gib deinen Namen ein.
 4. Jetzt auf **Teilen** (Quadrat mit Pfeil, je nach iOS-Version erst auf **⋯**) → **Zum Home-Bildschirm** → **Hinzufügen**.
 
 Der gelbe Hinweis „Noch nicht verbunden“ darf **nicht** zu sehen sein. Sonst stimmt etwas in Schritt 2 nicht.
 
-### Deine Freundin
+### Dein Buddy
 
 1. Den Einladungslink in Safari öffnen.
 2. Einführung durchwischen und Namen eingeben (nehmt unterschiedliche Namen).
