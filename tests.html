@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tests – Dehn-Challenge</title>
+<style>body{font:15px/1.5 -apple-system,sans-serif;padding:16px} li.fail{color:#b91c1c} li.ok{color:#15803d} h1.fail{color:#b91c1c}</style>
+</head>
+<body>
+<h1 id="summary">Tests laufen …</h1>
+<ul id="out"></ul>
+<script type="module">
+import * as W from "./js/week.js";
+import { createStore, isConfigured } from "./js/store.js";
+import { buildPhases, holdTotal, counts } from "./js/routine.js";
+import { exercises } from "./js/exercises.js";
+import { figure, hasFigure } from "./js/figures.js";
+
+const tests = [];
+const test = (name, fn) => tests.push([name, fn]);
+const eq = (a, b) => {
+  if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`erwartet ${JSON.stringify(b)}, bekommen ${JSON.stringify(a)}`);
+};
+const s = (...days) => days.map((done_on) => ({ person: "A", done_on }));
+
+test("Wochenbeginn: Sonntag gehört zur alten, Montag zur neuen Woche", () => {
+  eq(W.weekStart("2027-01-10"), "2027-01-04");
+  eq(W.weekStart("2027-01-11"), "2027-01-11");
+  eq([...W.daysInWeek(s("2027-01-10", "2027-01-11"), "A", "2027-01-11")], ["2027-01-11"]);
+});
+test("Jahreswechsel 2026/27 ist eine Woche", () => {
+  eq(W.weekStart("2027-01-01"), "2026-12-28");
+  eq(W.weekStart("2027-01-03"), "2026-12-28");
+  eq(W.achieved(s("2026-12-28", "2026-12-31", "2027-01-02"), "A", "2027-01-01"), true);
+});
+test("Zwei Einheiten am selben Tag zählen als ein Tag", () => {
+  const d = s("2027-01-04", "2027-01-04", "2027-01-05");
+  eq(W.daysInWeek(d, "A", "2027-01-06").size, 2);
+  eq(W.achieved(d, "A", "2027-01-06"), false);
+});
+test("Zeitumstellung verschiebt keine Tage", () => {
+  eq(W.addDays("2027-03-28", 1), "2027-03-29");
+  eq(W.addDays("2027-10-31", 1), "2027-11-01");
+  eq(W.weekStart("2027-03-28"), "2027-03-22");
+});
+test("Lokales Datum kurz nach Mitternacht", () => eq(W.toISO(new Date(2027, 0, 1, 0, 30)), "2027-01-01"));
+test("Personen zählen getrennt", () => {
+  eq(W.daysInWeek([{ person: "B", done_on: "2027-01-04" }], "A", "2027-01-04").size, 0);
+  eq(W.persons([{ person: "Z" }, { person: "B" }, { person: "Z" }], "M"), ["M", "B", "Z"]);
+});
+test("Serie: laufende, noch offene Woche bricht sie nicht", () => {
+  const two = s("2026-12-28", "2026-12-29", "2026-12-30", "2027-01-04", "2027-01-05", "2027-01-06");
+  eq(W.streak(two, "A", "2027-01-12"), 2);
+  eq(W.streak([...two, ...s("2027-01-11", "2027-01-12", "2027-01-13")], "A", "2027-01-13"), 3);
+  eq(W.streak(two, "A", "2027-01-19"), 0);
+});
+test("Verlauf ab Challenge-Start oder erstem Eintrag", () => {
+  eq(W.history([], "2027-01-12"), ["2027-01-11", "2027-01-04", "2026-12-28"]);
+  eq(W.history([], "2026-12-20"), []);
+  eq(W.history(s("2026-12-15"), "2026-12-22"), ["2026-12-21", "2026-12-14"]);
+});
+
+test("14 Übungen mit vollständigen Angaben und Figur", () => {
+  eq(exercises.length, 14);
+  for (const e of exercises) {
+    for (const k of ["id", "name", "target", "position", "seconds", "easier", "videoUrl"]) if (!e[k]) throw new Error(`${e.id}: ${k} fehlt`);
+    if (e.steps.length < 2 || e.steps.length > 4 || !e.mistakes.length) throw new Error(`${e.id}: Texte`);
+    if (!hasFigure(e.id) || /NaN|undefined/.test(figure(e.id))) throw new Error(`${e.id}: Figur`);
+  }
+});
+test("Ablauf: Vorbereitung, Seitenwechsel, Haltezeit wie im Plan", () => {
+  const p = buildPhases();
+  eq(p.filter((x) => x.type === "prep").length, 14);
+  eq(p.filter((x) => x.type === "switch").length, exercises.filter((e) => e.sided).length);
+  eq(holdTotal(p), exercises.reduce((a, e) => a + e.seconds * (e.sided ? 2 : 1), 0));
+  eq(p.slice(2, 6).map((x) => x.type + x.side), ["prepLinks", "holdLinks", "switchRechts", "holdRechts"]);
+});
+test("Ab 50 % der Haltezeit wird eingetragen", () => {
+  const p = buildPhases();
+  eq(counts(holdTotal(p) / 2, p), true);
+  eq(counts(holdTotal(p) / 2 - 1, p), false);
+});
+
+// ---------- Speicher mit nachgebauter Datenbank ----------
+const memory = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) }; };
+function fakeServer() {
+  const server = { rows: [], online: true };
+  server.connect = async (challenge) => ({ from: () => ({
+    async insert(row) {
+      if (!server.online) return { error: { code: "", message: "Failed to fetch" } };
+      if (server.rows.some((r) => r.id === row.id)) return { error: { code: "23505" } };
+      server.rows.push(row);
+      return { error: null };
+    },
+    delete: () => ({ async eq(_, id) {
+      if (!server.online) return { error: { code: "", message: "Failed to fetch" } };
+      server.rows = server.rows.filter((r) => r.id !== id || r.challenge_id !== challenge);
+      return { error: null };
+    } }),
+    select: () => ({ eq: () => ({ order: () => ({ async range() {
+      if (!server.online) return { error: { message: "Failed to fetch" } };
+      return { data: server.rows.filter((r) => r.challenge_id === challenge), error: null };
+    } }) }) }),
+  }) });
+  return server;
+}
+const row = (c = "c1") => ({ challenge_id: c, person: "A", done_on: "2027-01-04", source: "manual", client_id: "x" });
+
+test("Platzhalter in config.js bedeuten Lokal-Modus", () => {
+  eq(isConfigured("HIER_PROJECT_URL_EINTRAGEN", "HIER_PUBLISHABLE_KEY_EINTRAGEN"), false);
+  eq(isConfigured("https://abc.supabase.co", "sb_publishable_x"), true);
+});
+test("Lokal-Modus: eintragen, getrennt je Challenge, löschen", () => {
+  const store = createStore({ storage: memory(), connect: null });
+  const a = store.add(row("c1"));
+  eq([store.list("c1").length, store.list("c2").length], [1, 0]);
+  store.remove("c1", a.id);
+  eq(store.list("c1").length, 0);
+});
+test("Offline beendet: bleibt sichtbar und wird später hochgeladen", async () => {
+  const server = fakeServer();
+  const store = createStore({ storage: memory(), connect: server.connect });
+  server.online = false;
+  store.add(row());
+  await store.sync("c1");
+  eq([store.list("c1").length, store.pending("c1"), server.rows.length], [1, 1, 0]);
+  server.online = true;
+  await store.sync("c1");
+  eq([store.list("c1").length, store.pending("c1"), server.rows.length, store.error()], [1, 0, 1, null]);
+});
+test("Schon angekommener Eintrag wird nicht doppelt angelegt", async () => {
+  const server = fakeServer();
+  const store = createStore({ storage: memory(), connect: server.connect });
+  const full = store.add(row());
+  server.rows.push(full);
+  await store.sync("c1");
+  eq([server.rows.length, store.pending("c1")], [1, 0]);
+});
+test("Offline gelöscht: sofort weg, später auch in der Datenbank", async () => {
+  const server = fakeServer();
+  const store = createStore({ storage: memory(), connect: server.connect });
+  const full = store.add(row());
+  await store.sync("c1");
+  server.online = false;
+  store.remove("c1", full.id);
+  await store.sync("c1");
+  eq([store.list("c1").length, server.rows.length], [0, 1]);
+  server.online = true;
+  await store.sync("c1");
+  eq([store.list("c1").length, server.rows.length], [0, 0]);
+});
+test("Zwei Geräte derselben Challenge sehen sich, eine andere sieht nichts (nachgebaut)", async () => {
+  const server = fakeServer();
+  const one = createStore({ storage: memory(), connect: server.connect });
+  const two = createStore({ storage: memory(), connect: server.connect });
+  one.add(row());
+  await one.sync("c1");
+  await two.sync("c1");
+  await two.sync("c2");
+  eq([two.list("c1").length, two.list("c2").length], [1, 0]);
+});
+
+let failed = 0;
+for (const [name, fn] of tests) {
+  const li = document.createElement("li");
+  try { await fn(); li.className = "ok"; li.textContent = "✓ " + name; }
+  catch (e) { failed++; li.className = "fail"; li.textContent = `✗ ${name}: ${e.message}`; console.error(name, e); }
+  document.querySelector("#out").append(li);
+}
+const sum = document.querySelector("#summary");
+sum.textContent = failed ? `${failed} von ${tests.length} Tests fehlgeschlagen` : `Alle ${tests.length} Tests grün`;
+if (failed) sum.className = "fail";
+document.title = sum.textContent;
+</script>
+</body>
+</html>
