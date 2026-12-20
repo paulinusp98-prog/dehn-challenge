@@ -4,19 +4,30 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Dehn-Challenge</title>
+  <meta name="color-scheme" content="dark">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Dehnen">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="theme-color" content="#f4f7f6" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0f1615" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#07090f">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="css/style.css">
+  <style>
+    html { background: #07090f; }
+    #splash { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: #07090f; }
+    #splash img { width: 104px; height: 104px; border-radius: 28px; box-shadow: 0 20px 70px -10px rgba(255, 120, 90, .45); }
+  </style>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/views.css">
 </head>
 <body>
+  <div id="splash" aria-hidden="true"><img src="icons/icon-192.png" alt=""></div>
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
   <main id="app"></main>
+  <nav id="tabs" class="tabbar glass" aria-label="Hauptnavigation" hidden></nav>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>

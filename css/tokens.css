@@ -1,0 +1,38 @@
+:root {
+  color-scheme: dark;
+
+  --bg: #07090f;
+  --bg-raised: #10131d;
+  --surface: rgba(255, 255, 255, 0.052);
+  --surface-2: rgba(255, 255, 255, 0.09);
+  --line: rgba(255, 255, 255, 0.08);
+  --glass: rgba(24, 27, 42, 0.62);
+
+  --text: #f3f4fb;
+  --muted: rgba(222, 227, 248, 0.64);
+  --faint: rgba(222, 227, 248, 0.47);
+
+  /* Person A = du, Person B = die andere */
+  --a1: #ff6f66;
+  --a2: #ffb45c;
+  --b1: #6fd6ff;
+  --b2: #9d84ff;
+  --grad-a: linear-gradient(135deg, var(--a1), var(--a2));
+  --grad-b: linear-gradient(135deg, var(--b1), var(--b2));
+  --mint: #5ef2b8;
+  --danger: #ff6b7d;
+
+  --r-s: 14px;
+  --r-m: 20px;
+  --r-l: 26px;
+  --pad: 20px;
+  --shadow: 0 20px 48px -20px rgba(0, 0, 0, 0.75);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  --round: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --tabbar: 66px;
+}

@@ -1,14 +1,46 @@
 // Netz zuerst, Cache als Rückfall: Änderungen kommen sofort an, offline läuft die App weiter.
-const CACHE = "dehn-v1";
+const CACHE = "dehn-v3";
 const SHELL = [
-  "./", "index.html", "manifest.webmanifest", "css/style.css",
-  "js/app.js", "js/config.js", "js/store.js", "js/week.js", "js/routine.js",
-  "js/exercises.js", "js/figures.js", "js/ui.js",
-  "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png",
+  "./",
+  "index.html",
+  "manifest.webmanifest",
+  "css/base.css",
+  "css/components.css",
+  "css/tokens.css",
+  "css/views.css",
+  "js/app.js",
+  "js/audio.js",
+  "js/config.js",
+  "js/figures.js",
+  "js/state.js",
+  "js/store.js",
+  "js/week.js",
+  "js/data/badges.js",
+  "js/data/exercises.js",
+  "js/data/routines.js",
+  "js/ui/confetti.js",
+  "js/ui/count-up.js",
+  "js/ui/dom.js",
+  "js/ui/icons.js",
+  "js/ui/invite.js",
+  "js/ui/rings.js",
+  "js/ui/sheet.js",
+  "js/ui/swipe.js",
+  "js/ui/toast.js",
+  "js/views/exercises.js",
+  "js/views/history.js",
+  "js/views/onboarding.js",
+  "js/views/player.js",
+  "js/views/profile.js",
+  "js/views/today.js",
+  "icons/icon-180.png",
+  "icons/icon-192.png",
+  "icons/icon-512.png",
+  "icons/icon-maskable-512.png",
 ];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (e) => {

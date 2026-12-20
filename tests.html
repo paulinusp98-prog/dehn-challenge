@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tests – Dehn-Challenge</title>
+<link rel="icon" href="icons/icon-192.png">
 <style>body{font:15px/1.5 -apple-system,sans-serif;padding:16px} li.fail{color:#b91c1c} li.ok{color:#15803d} h1.fail{color:#b91c1c}</style>
 </head>
 <body>
@@ -12,8 +13,10 @@
 <script type="module">
 import * as W from "./js/week.js";
 import { createStore, isConfigured } from "./js/store.js";
-import { buildPhases, holdTotal, counts } from "./js/routine.js";
-import { exercises } from "./js/exercises.js";
+import { buildPhases, holdTotal, counts, minutesOf, ROUTINES } from "./js/data/routines.js";
+import { evaluate, BADGES } from "./js/data/badges.js";
+import { readProfile, readPrefs, DEFAULT_PREFS, parsePersonal, personalQuery, restore, route } from "./js/state.js";
+import { exercises } from "./js/data/exercises.js";
 import { figure, hasFigure } from "./js/figures.js";
 
 const tests = [];
@@ -158,6 +161,129 @@ test("Zwei Geräte derselben Challenge sehen sich, eine andere sieht nichts (nac
   await two.sync("c1");
   await two.sync("c2");
   eq([two.list("c1").length, two.list("c2").length], [1, 0]);
+});
+
+// ---------- Statistik, Serien, Abzeichen, Routinen, Migration ----------
+const full = (person, done_on, extra = {}) => ({ id: person + done_on + Math.random(), person, done_on, source: "routine",
+  duration_s: 870, client_id: person, created_at: done_on + "T12:00:00", ...extra });
+const goalWeek = (person, monday) => [0, 1, 2].map((i) => full(person, W.addDays(monday, i)));
+const badge = (rows, id, partner = "B") => evaluate(rows, "A", partner).find((b) => b.id === id);
+
+test("Statistik: Einheiten, Minuten (Nachträge zählen nicht), Ziel-Wochen", () => {
+  const rows = [...goalWeek("A", "2027-01-04"), full("A", "2027-01-05", { source: "manual", duration_s: null }), full("B", "2027-01-04")];
+  eq(W.stats(rows, "A"), { total: 4, minutes: 44, longest: 1, goalWeeks: 1 });
+});
+test("Längste Serie überlebt eine Lücke", () => {
+  const rows = [...goalWeek("A", "2027-01-04"), ...goalWeek("A", "2027-01-11"), ...goalWeek("A", "2027-01-18"), ...goalWeek("A", "2027-02-01")];
+  eq([W.longestStreak(rows, "A"), W.streak(rows, "A", "2027-02-03"), W.streak(rows, "A", "2027-03-01")], [3, 1, 0]);
+});
+test("Kalenderwoche und Monatsraster", () => {
+  eq([W.weekNumber("2027-01-01"), W.weekNumber("2027-01-04"), W.weekNumber("2026-12-20")], [53, 1, 51]);
+  eq(W.monthGrid("2027-01").filter((d) => !d).length, 4);
+  eq(W.monthGrid("2027-02").filter(Boolean).length, 28);
+  eq(W.months([], "2027-03-02"), ["2027-01", "2027-02", "2027-03"]);
+  eq(W.months([], "2026-12-20"), ["2026-12"]);
+});
+test("Andere Person: die zuletzt aktive, nie der eigene alte Name", () => {
+  const rows = [full("Alt", "2027-01-05", { client_id: "mein" }), full("B", "2027-01-04"), full("A", "2027-01-06", { client_id: "mein" })];
+  eq(W.partnerOf(rows, "A", "mein"), "B");
+  eq(W.partnerOf([rows[0]], "A", "mein"), null);
+});
+test("Status-Satz richtet sich nach der Lage", () => {
+  const say = (rows, today, partner = "B") => W.statusText({ sessions: rows, me: "A", partner, today });
+  eq(say(goalWeek("A", "2027-01-04").concat(goalWeek("B", "2027-01-04")), "2027-01-07"), "Ihr habt’s beide geschafft 🎉");
+  eq(say([full("A", "2027-01-04"), full("A", "2027-01-05")], "2027-01-10"), "Letzte Chance: heute ist Sonntag.");
+  eq(say([full("B", "2027-01-04")], "2027-01-05"), "B liegt vorn. Noch 3 Tage bis zum Wochenziel.");
+  eq(say([], "2027-01-09"), "Diese Woche wird’s knapp. Jede Einheit zählt trotzdem.");
+  eq(say([full("A", "2027-01-04")], "2027-01-05"), "Noch 2 Tage bis zum Wochenziel.");
+});
+test("Abzeichen: ohne Einträge ist keines erreicht", () => eq(evaluate([], "A", null).filter((b) => b.done).length, 0));
+test("Abzeichen: erste Einheit, Ziel-Woche, Team-Woche", () => {
+  eq(badge([full("A", "2027-01-04")], "erste").done, true);
+  eq(badge(goalWeek("A", "2027-01-04"), "woche").done, true);
+  eq(badge(goalWeek("A", "2027-01-04"), "team").done, false);
+  eq(badge([...goalWeek("A", "2027-01-04"), ...goalWeek("B", "2027-01-04")], "team").done, true);
+  eq(badge([...goalWeek("A", "2027-01-04"), ...goalWeek("B", "2027-01-11")], "team").done, false);
+});
+test("Abzeichen: Serien und Anzahl mit Fortschritt", () => {
+  const rows = ["2027-01-04", "2027-01-11", "2027-01-18"].flatMap((m) => goalWeek("A", m));
+  eq([badge(rows, "serie3").done, badge(rows, "serie5").done, badge(rows, "serie5").have], [true, false, 3]);
+  eq([badge(rows, "einheiten10").done, badge(rows, "einheiten10").have], [false, 9]);
+  eq(badge([...rows, full("A", "2027-01-21")], "einheiten10").done, true);
+});
+test("Abzeichen: Perfekte Woche braucht 7 verschiedene Tage", () => {
+  const rows = [0, 1, 2, 3, 4, 5].map((i) => full("A", W.addDays("2027-01-04", i)));
+  eq(badge(rows, "perfekt").done, false);
+  eq(badge([...rows, full("A", "2027-01-10")], "perfekt").done, true);
+});
+test("Abzeichen: Frühaufsteher und Nachteule nur bei Routinen am selben Tag", () => {
+  const at = (time, extra) => [full("A", "2027-01-04", { created_at: "2027-01-04T" + time, ...extra })];
+  eq([badge(at("07:30:00"), "frueh").done, badge(at("08:00:00"), "frueh").done], [true, false]);
+  eq([badge(at("22:10:00"), "nacht").done, badge(at("21:59:00"), "nacht").done], [true, false]);
+  eq(badge(at("06:00:00", { source: "manual" }), "frueh").done, false);
+  eq(badge([full("A", "2027-01-01", { created_at: "2027-01-04T06:00:00" })], "frueh").done, false);
+});
+test("Jedes Abzeichen hat Name und Text", () => eq(BADGES.every((b) => b.id && b.name && b.text), true));
+test("Kurz-Routine: etwa 8 Minuten, alle Regionen, 30 s je Seite", () => {
+  const list = ROUTINES.kurz.list;
+  const sec = buildPhases(list).reduce((a, p) => a + p.seconds, 0);
+  if (sec < 420 || sec > 570) throw new Error(`${sec} s`);
+  eq([...new Set(list.map((e) => e.region))].sort(), ["beine", "huefte", "nacken", "rumpf"]);
+  eq(list.filter((e) => e.sided).every((e) => e.seconds === 30), true);
+  eq(minutesOf("kurz"), 8);
+  eq(exercises.find((e) => e.id === "hueftbeuger").seconds, 45);
+});
+test("Einstellungen: längere Haltezeit und Vorbereitungszeit", () => {
+  const p = buildPhases(exercises, 1, { extra: 15, prep: 5 });
+  eq(holdTotal(p), holdTotal(buildPhases()) + 15 * exercises.reduce((a, e) => a + (e.sided ? 2 : 1), 0));
+  eq([...new Set(p.filter((x) => x.type === "prep").map((x) => x.seconds))], [5]);
+});
+test("Migration: Daten der alten Version werden gelesen", () => {
+  const storage = memory();
+  storage.setItem("dc.challenge", "c-alt");
+  storage.setItem("dc.name", "Lena");
+  storage.setItem("dc.client", "geraet-1");
+  storage.setItem("dc.created", "1");
+  storage.setItem("dc.cache.c-alt", JSON.stringify([full("Lena", "2027-01-04", { id: "r1", client_id: "geraet-1" })]));
+  storage.setItem("dc.queue", JSON.stringify([{ op: "o1", type: "insert", challenge: "c-alt", row: full("Lena", "2027-01-05", { id: "r2" }) }]));
+  eq(readProfile(storage), { challenge: "c-alt", name: "Lena", client: "geraet-1", created: true });
+  const store = createStore({ storage, connect: fakeServer().connect });
+  eq([store.list("c-alt").map((r) => r.id), store.pending("c-alt")], [["r1", "r2"], 1]);
+  eq(readPrefs(storage), DEFAULT_PREFS);
+});
+test("Migration: Lokal-Modus-Daten der alten Version", () => {
+  const storage = memory();
+  storage.setItem("dc.local.c-alt", JSON.stringify([full("Lena", "2027-01-04", { id: "r1" })]));
+  eq(createStore({ storage, connect: null }).list("c-alt").length, 1);
+});
+const who = { challenge: "11111111-2222-4333-8444-555555555555", client: "66666666-7777-4888-8999-000000000000", name: "Lena & Mía ?#" };
+test("Persönlicher Link: Name und Kennung kommen unverändert zurück", () => {
+  const hash = "#/verlauf" + personalQuery(who);
+  eq(parsePersonal("https://x.github.io/dehn-challenge/" + hash), who);
+  eq(route(hash), "#/verlauf");
+});
+test("Persönlicher Link: Einladung oder Unfug meldet niemanden an", () => {
+  eq(parsePersonal("https://x/#c=" + who.challenge), null);
+  eq(parsePersonal("#/?c=abc&d=def&n=Lena"), null);
+  eq(parsePersonal("#/?c=" + who.challenge + "&d=" + who.client), null);
+});
+test("Persönlicher Link: füllt leeren Speicher, überschreibt nie", () => {
+  const storage = memory();
+  storage.setItem("dc.challenge", "alt");
+  eq(restore(storage, who), true);
+  eq(readProfile(storage), { challenge: who.challenge, name: who.name, client: who.client, created: false });
+  eq(restore(storage, { ...who, name: "Anders" }), false);
+  eq(readProfile(storage).name, who.name);
+});
+test("Manifest ohne start_url (sonst verliert das Symbol den persönlichen Link)", async () => {
+  const manifest = await (await fetch("manifest.webmanifest", { cache: "no-store" })).json();
+  eq("start_url" in manifest, false);
+});
+test("Service Worker: jede Datei der Liste existiert", async () => {
+  const text = await (await fetch("sw.js", { cache: "no-store" })).text();
+  const list = [...text.match(/const SHELL = \[([\s\S]*?)\];/)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+  if (list.length < 25) throw new Error("Liste zu kurz");
+  for (const url of list) if (!(await fetch(url, { cache: "no-store" })).ok) throw new Error(`fehlt: ${url}`);
 });
 
 let failed = 0;

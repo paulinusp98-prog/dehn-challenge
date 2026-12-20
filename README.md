@@ -1,6 +1,6 @@
 # Dehn-Challenge
 
-Eine kleine App fürs iPhone: Ihr dehnt zu zweit **mindestens 3× pro Woche** und seht gegenseitig euren Fortschritt. Sie führt euch mit Timer und Figuren durch eine Routine von etwa 16 Minuten. Alles ist kostenlos.
+Eine kleine App fürs iPhone: Ihr dehnt zu zweit **mindestens 3× pro Woche** und seht gegenseitig euren Fortschritt. Sie führt euch mit Timer und Figuren durch eine Routine von etwa 18 Minuten (oder kurz in etwa 8 Minuten). Alles ist kostenlos.
 
 Die Einrichtung macht **eine** von euch einmal am Computer (etwa 20 Minuten). Du brauchst deinen GitHub-Account.
 
@@ -50,34 +50,51 @@ Speichern.
 
 ## Schritt 4: Auf beide iPhones bringen
 
-**Wichtig:** Die App vom Home-Bildschirm merkt sich ihre Daten getrennt von Safari. Haltet euch deshalb an diese Reihenfolge.
+Jede macht zuerst alles in **Safari** und legt die App **danach** auf den Home-Bildschirm. Nach der Anmeldung steht in der Adresse dein persönlicher Link, und den merkt sich das Symbol. So bist du immer angemeldet.
 
 ### Du (zuerst)
 
-1. Öffne die Adresse aus Schritt 3 **in Safari**.
-2. Tippe auf **Teilen** (Quadrat mit Pfeil, je nach iOS-Version erst auf **⋯**) → **Zum Home-Bildschirm** → **Hinzufügen**.
-3. Öffne jetzt die App über das neue Symbol **Dehnen**.
-4. Tippe auf **Neue Challenge anlegen**.
-5. Tippe beim Einladungslink auf **Teilen** und schick ihn deiner Freundin. Gib dann deinen Namen ein.
+1. Öffne die Adresse aus Schritt 3 in Safari.
+2. Wisch durch die kurze Einführung und tippe auf **Neue Challenge anlegen**.
+3. Tippe auf **Link teilen**, schick den Einladungslink deiner Freundin und gib deinen Namen ein.
+4. Jetzt auf **Teilen** (Quadrat mit Pfeil, je nach iOS-Version erst auf **⋯**) → **Zum Home-Bildschirm** → **Hinzufügen**.
 
-Der gelbe Hinweis „Noch nicht verbunden“ darf jetzt **nicht** mehr zu sehen sein. Sonst stimmt etwas in Schritt 2 nicht.
+Der gelbe Hinweis „Noch nicht verbunden“ darf **nicht** zu sehen sein. Sonst stimmt etwas in Schritt 2 nicht.
 
 ### Deine Freundin
 
-1. Die Adresse aus Schritt 3 in Safari öffnen (der Teil **vor** dem `#`) und wie oben **zum Home-Bildschirm** hinzufügen.
-2. In eurem Chat den **ganzen Einladungslink** lange drücken → **Kopieren** (nicht antippen).
-3. Die App **Dehnen** öffnen, den Link ins Feld **Einladungslink einfügen** setzen → **Beitreten**.
-4. Namen eingeben. Nehmt unterschiedliche Namen.
+1. Den Einladungslink in Safari öffnen.
+2. Einführung durchwischen und Namen eingeben (nehmt unterschiedliche Namen).
+3. **Teilen** → **Zum Home-Bildschirm** → **Hinzufügen**.
+
+**Zwei Links, nicht verwechseln:** Der **Einladungslink** (Button „Link teilen“) ist zum Weitergeben. Die Adresse in Safari nach der Anmeldung ist **dein persönlicher Link**: Wer ihn öffnet, kann sich als du anmelden. Nicht verschicken. Du kannst ihn für ein neues Handy aufheben.
 
 ## Kurz testen
 
-Tragt beide etwas unter **Ohne App gedehnt – eintragen** ein. Nach dem erneuten Öffnen der App seht ihr euch gegenseitig. **Löscht die Testeinträge danach wieder** (Eintrag gedrückt halten), sonst stehen sie im Verlauf.
+Tragt beide etwas unter **Ohne App gedehnt? Nachtragen** ein. Nach dem erneuten Öffnen der App seht ihr euch gegenseitig. **Löscht die Testeinträge danach wieder** (Tab **Verlauf**, ganz unten auf den Papierkorb), sonst stehen sie im Verlauf.
 
 ---
 
+## Update hochladen
+
+Wenn die App schon im Internet steht und es eine neue Version gibt:
+
+1. Öffne dein Repository auf GitHub → **Add file** → **Upload files**.
+2. Zieh aus dem Ordner `dehn-challenge` diese Dateien und Ordner in das Fenster: `index.html`, `manifest.webmanifest`, `sw.js`, `tests.html`, `README.md` und die Ordner `css`, `js`, `icons`, `supabase`. Alles mit gleichem Namen wird überschrieben. **Nicht** hochladen: `PLAN.md`, `REDESIGN.md`, den Ordner `screenshots` und `.git`.
+3. **Commit changes**.
+4. Lösch auf GitHub die alten Dateien, die es nicht mehr gibt (Datei anklicken → **⋯** → **Delete file** → **Commit changes**):
+   - `css/style.css`
+   - `js/exercises.js`
+   - `js/routine.js`
+   - `js/ui.js`
+   - `icons/make_icons.py`
+5. Ein paar Minuten warten. Dann auf beiden iPhones die App **ganz schließen** (im App-Umschalter nach oben wegwischen) und neu öffnen, mit Internet. Falls noch die alte Version erscheint, ein zweites Mal.
+
+**Die App nicht vom Home-Bildschirm löschen.** Dabei gingen Name und Challenge auf dem Gerät verloren. Das neue App-Symbol bekommt eine schon installierte App deshalb eventuell nicht, sie funktioniert aber genauso. Die Datenbank (Supabase) braucht keine Änderung.
+
 ## Gut zu wissen
 
-- **Keine Töne?** Stummschalter am iPhone ausschalten und lauter stellen.
+- **Keine Töne oder Ansage?** Stummschalter am iPhone ausschalten, lauter stellen und im Tab **Profil** nachsehen, ob beides an ist.
 - **Ohne Internet** laufen Routine und Timer weiter. Die Einheit wird beim nächsten Öffnen mit Netz hochgeladen.
 - **Gezählt wird** jeder Tag mit mindestens einer Einheit, Woche von Montag bis Sonntag. Eine Routine zählt, wenn mindestens die Hälfte gedehnt wurde.
 - **Wechselst du während der Routine die App** oder sperrst das iPhone, pausiert der Timer. Tippe auf **Weiter**.
@@ -88,7 +105,8 @@ Tragt beide etwas unter **Ohne App gedehnt – eintragen** ein. Nach dem erneute
 
 ## Für Änderungen (optional)
 
-- Übungstexte und Zeiten: `js/exercises.js`. Figuren: `js/figures.js`.
+- Übungstexte und Zeiten: `js/data/exercises.js`. Kurz-Routine: `js/data/routines.js`. Figuren: `js/figures.js`. Farben: `css/tokens.css`.
+- Nach Änderungen in `sw.js` die Version (`dehn-v3`) hochzählen und neue Dateien in die Liste eintragen.
 - Lokal ausprobieren: im Ordner `python3 -m http.server` starten und <http://localhost:8000> öffnen. `?fast=1` hinter der Adresse verkürzt alle Zeiten auf ein Zehntel (Vorsicht: Auch diese Einheiten werden gespeichert).
 - Tests: <http://localhost:8000/tests.html>
 - Die Video-Links sind YouTube-Suchen, damit sie nie ins Leere führen.
