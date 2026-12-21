@@ -1,9 +1,9 @@
 // Vorschau, geführte Routine mit Timer und Abschluss.
 import * as audio from "../audio.js";
 import { evaluate } from "../data/badges.js";
-import { buildPhases, counts, minutesOf, ROUTINES } from "../data/routines.js";
+import { buildPhases, counts, minutesOf, routineList, ROUTINES } from "../data/routines.js";
 import { figure } from "../figures.js";
-import { addSession, me, partner, prefs, sessions } from "../state.js";
+import { addSession, me, partner, prefs, round, sessions } from "../state.js";
 import { confetti } from "../ui/confetti.js";
 import { countUp } from "../ui/count-up.js";
 import { esc, SAFETY_TEXT } from "../ui/dom.js";
@@ -18,11 +18,15 @@ let pending = null; // gewählte Routine zwischen „Los geht’s“ und dem Sta
 export function openPreview(key) {
   const routine = ROUTINES[key];
   const opts = prefs();
+  const nr = round();
+  const list = routineList(key, nr);
+  const gear = equipment(list);
   const firstTime = !localStorage.getItem("dc.safety");
   const sheet = openSheet(`
     <h2>${routine.title}</h2>
-    <p class="muted">${routine.list.length} Übungen · etwa ${minutesOf(key, opts)} Minuten${fast ? " (Testmodus)" : ""}</p>
-    <ol class="strip">${routine.list.map((e) => `
+    <p class="muted">${list.length} Übungen · etwa ${minutesOf(key, opts, nr)} Minuten${fast ? " (Testmodus)" : ""}</p>
+    <p class="muted small">${nr ? `Deine ${nr + 1}. Routine: neue Auswahl, andere Übungen als beim letzten Mal.` : "Nach jeder Routine wechseln die Übungen."}${gear ? `<br>Leg bereit: ${gear}.` : ""}</p>
+    <ol class="strip">${list.map((e) => `
       <li><div class="stage">${figure(e.id)}</div><strong>${esc(e.name)}</strong>
         <small>${e.seconds + opts.extra} s${e.sided ? " je Seite" : ""}</small></li>`).join("")}
     </ol>
@@ -38,23 +42,29 @@ export function openPreview(key) {
     // Ton und Sprache müssen direkt aus diesem Tippen heraus freigeschaltet werden.
     audio.configure(prefs());
     audio.unlock();
-    audio.speak(`Als Nächstes: ${routine.list[0].name}`);
-    pending = key;
+    audio.speak(`Als Nächstes: ${list[0].name}`);
+    pending = list;
     sheet.close(null, { instant: true });
     location.hash = "#/routine";
   };
 }
 
+const GEAR = [["Stuhl", /Stuhl/], ["Handtuch", /Handtuch/], ["Besenstiel oder Stab", /Stab/], ["Wand oder Türrahmen", /Wand|Türrahmen/], ["Kissen", /Kissen/], ["niedrige Stufe", /Stufe/]];
+function equipment(list) {
+  // nur Position und Anleitung, nicht die leichtere Variante
+  const text = list.map((e) => `${e.position} ${e.steps.join(" ")}`).join(" ");
+  return GEAR.filter(([, pattern]) => pattern.test(text)).map(([name]) => name).join(", ");
+}
+
 export const takePending = () => {
-  const key = pending;
+  const list = pending;
   pending = null;
-  return key;
+  return list;
 };
 
 // Zeigt die Routine in `root` und gibt eine Aufräumfunktion zurück.
-export function startPlayer(root, key) {
+export function startPlayer(root, list) {
   const opts = prefs();
-  const list = ROUTINES[key].list;
   const phases = buildPhases(list, fast ? 0.1 : 1, opts);
   const done = phases.map(() => 0); // gehaltene Sekunden je Phase
   let index = 0, remaining = 0, endAt = 0, paused = false, timer = null, lock = null;

@@ -109,6 +109,8 @@ button.duo-item { border: 1px dashed rgba(255, 255, 255, 0.18); background: none
 
 /* ================= Übungen ================= */
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.section .grid { margin-top: 0; }
+.detail .points a { color: inherit; text-underline-offset: 3px; }
 .ex-card {
   appearance: none; -webkit-appearance: none; text-align: left; color: var(--text); font: inherit; cursor: pointer;
   display: flex; flex-direction: column; border-radius: var(--r-m); border: 1px solid var(--line);

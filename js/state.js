@@ -28,6 +28,9 @@ export const challenge = () => get("challenge");
 export const me = () => get("name");
 export const clientId = () => get("client") || (set("client", uuid()), get("client"));
 export const sessions = () => (challenge() ? store.list(challenge()) : []);
+// Wie viele Routinen ich schon gemacht habe (Nachträge zählen nicht): bestimmt die nächste Auswahl.
+export const roundOf = (rows, person) => rows.filter((s) => s.person === person && s.source === "routine").length;
+export const round = () => roundOf(sessions(), me());
 export const partner = () => W.partnerOf(sessions(), me(), clientId());
 export const isOwn = (s) => s.person === me() && s.client_id === clientId();
 export const inviteLink = () => `${location.origin}${location.pathname}#c=${challenge()}`;

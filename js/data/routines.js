@@ -1,26 +1,29 @@
-import { exercises } from "./exercises.js";
+import { SLOTS } from "./exercises.js";
 
 export const PREP = 10;
 export const SWITCH = 5;
 
-const SHORT = ["schulterkreisen", "nacken", "brust", "hueftbeuger", "beinrueckseite", "figur4", "drehsitz"];
+const SHORT = ["aufwaermen", "nacken", "brust", "hueftbeuger", "beinrueckseite", "gesaess", "ausklang"];
 
 export const ROUTINES = {
-  voll: { id: "voll", title: "Ganzkörper-Routine", list: exercises },
-  kurz: {
-    id: "kurz",
-    title: "Kurz-Routine",
-    // Alle Regionen, einseitige Übungen mit 30 s je Seite
-    list: SHORT.map((id) => {
-      const e = exercises.find((x) => x.id === id);
-      return e.sided ? { ...e, seconds: 30 } : e;
-    }),
-  },
+  voll: { id: "voll", title: "Ganzkörper-Routine", slots: SLOTS.map((s) => s.id) },
+  kurz: { id: "kurz", title: "Kurz-Routine", slots: SHORT },
 };
+
+// Die Übungen einer Einheit. `round` = Zahl der schon gemachten Routinen: Jede Muskelgruppe
+// rückt pro Einheit eine Variante weiter, nach sechs Einheiten beginnt es von vorn.
+export function routineList(key = "voll", round = 0) {
+  return ROUTINES[key].slots.map((id) => {
+    const { variants } = SLOTS.find((s) => s.id === id);
+    const e = variants[round % variants.length];
+    // Kurz-Routine: einseitige Übungen nur 30 s je Seite
+    return key === "kurz" && e.sided ? { ...e, seconds: 30 } : e;
+  });
+}
 
 // Ablauf als flache Liste: Vorbereitung, Halten (ggf. links, Wechsel, rechts).
 // `extra` verlängert jede Haltezeit, `prep` ist die Vorbereitungszeit.
-export function buildPhases(list = exercises, factor = 1, { prep = PREP, extra = 0 } = {}) {
+export function buildPhases(list = routineList(), factor = 1, { prep = PREP, extra = 0 } = {}) {
   const s = (sec) => Math.max(1, Math.round(sec * factor));
   const phases = [];
   list.forEach((ex, i) => {
@@ -40,6 +43,6 @@ export const holdTotal = (phases) =>
 // Zählt, sobald mindestens die Hälfte der Haltezeit gemacht wurde.
 export const counts = (doneSeconds, phases) => doneSeconds >= holdTotal(phases) / 2;
 
-export function minutesOf(routine, opts) {
-  return Math.round(buildPhases(ROUTINES[routine].list, 1, opts).reduce((a, p) => a + p.seconds, 0) / 60);
+export function minutesOf(key, opts, round = 0) {
+  return Math.round(buildPhases(routineList(key, round), 1, opts).reduce((a, p) => a + p.seconds, 0) / 60);
 }

@@ -69,6 +69,12 @@ Der gelbe Hinweis „Noch nicht verbunden“ darf **nicht** zu sehen sein. Sonst
 
 **Zwei Links, nicht verwechseln:** Der **Einladungslink** (Button „Link teilen“) ist zum Weitergeben. Die Adresse in Safari nach der Anmeldung ist **dein persönlicher Link**: Wer ihn öffnet, kann sich als du anmelden. Nicht verschicken. Du kannst ihn für ein neues Handy aufheben.
 
+## Die Übungen und ihr Wechsel
+
+84 Übungen in 14 Muskelgruppen, je sechs Varianten. Jede Routine nimmt pro Gruppe eine; nach jeder gemachten Routine ist die nächste dran, nach sechs Einheiten beginnt es von vorn. Nachträge zählen dabei nicht. Die App merkt sich nichts extra: Sie zählt deine Routinen im Verlauf.
+
+**Quellen:** Merkblätter britischer Klinik-Physiotherapien (NHS), NHS-Ratgeber, AAOS OrthoInfo (US-Orthopädenverband), Hospital for Special Surgery. Die Quelle steht in der App bei jeder Übung. Die deutschen Texte und Figuren sind eigene Umsetzungen, Haltezeiten auf 30 bzw. 45 Sekunden vereinheitlicht. **Keine Ärztin und kein Physiotherapeut hat diese Zusammenstellung geprüft.** Bei Schmerzen, Verletzungen oder Vorerkrankungen vorher fachlich abklären.
+
 ## Kurz testen
 
 Tragt beide etwas unter **Ohne App gedehnt? Nachtragen** ein. Nach dem erneuten Öffnen der App seht ihr euch gegenseitig. **Löscht die Testeinträge danach wieder** (Tab **Verlauf**, ganz unten auf den Papierkorb), sonst stehen sie im Verlauf.
@@ -84,7 +90,7 @@ Wenn die App schon im Internet steht und es eine neue Version gibt:
 3. **Commit changes**.
 4. Lösch auf GitHub die alten Dateien, die es nicht mehr gibt (Datei anklicken → **⋯** → **Delete file** → **Commit changes**):
    - `css/style.css`
-   - `js/exercises.js`
+   - `js/data/exercises.js`
    - `js/routine.js`
    - `js/ui.js`
    - `icons/make_icons.py`
@@ -105,8 +111,8 @@ Wenn die App schon im Internet steht und es eine neue Version gibt:
 
 ## Für Änderungen (optional)
 
-- Übungstexte und Zeiten: `js/data/exercises.js`. Kurz-Routine: `js/data/routines.js`. Figuren: `js/figures.js`. Farben: `css/tokens.css`.
-- Nach Änderungen in `sw.js` die Version (`dehn-v3`) hochzählen und neue Dateien in die Liste eintragen.
+- Übungstexte und Zeiten: `js/data/exercises.js`. Kurz-Routine: `js/data/routines.js`. Figuren: `js/figures.js`, `js/figures-more.js`. Farben: `css/tokens.css`.
+- Nach Änderungen in `sw.js` die Version (`dehn-v4`) hochzählen und neue Dateien in die Liste eintragen.
 - Lokal ausprobieren: im Ordner `python3 -m http.server` starten und <http://localhost:8000> öffnen. `?fast=1` hinter der Adresse verkürzt alle Zeiten auf ein Zehntel (Vorsicht: Auch diese Einheiten werden gespeichert).
 - Tests: <http://localhost:8000/tests.html>
 - Die Video-Links sind YouTube-Suchen, damit sie nie ins Leere führen.

@@ -1,3 +1,5 @@
+import { morePoses } from "./figures-more.js";
+
 // Figuren im Raster 200×200. Pro Übung nur Gelenkpunkte, den Stil macht draw().
 // Die Verläufe liegen einmal im Dokument (DEFS), jede Figur verweist darauf.
 const grad = (id, stops, attrs = "") =>
@@ -169,6 +171,8 @@ const poses = {
     front: arrow("M122 84q28-6 42 12M157 95l8 2 1-10") + arrow("M74 32H60M66 26l-7 6 7 6"),
   },
 };
+
+Object.assign(poses, morePoses({ limb, arrow, floor, wall, glass, standing, standLegs, shoulders, hangRight }));
 
 export const hasFigure = (id) => id in poses;
 

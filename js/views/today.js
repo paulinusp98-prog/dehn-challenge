@@ -1,5 +1,5 @@
 import { minutesOf } from "../data/routines.js";
-import { addSession, challenge, me, partner, prefs, sessions, syncState } from "../state.js";
+import { addSession, challenge, me, partner, prefs, round, sessions, syncState } from "../state.js";
 import { confetti } from "../ui/confetti.js";
 import { countUp } from "../ui/count-up.js";
 import { esc } from "../ui/dom.js";
@@ -79,9 +79,9 @@ export function today(root, { animate }) {
     </ol>
 
     <div class="cta">
-      <button class="btn primary big shine" data-start="voll">${icon("play")}Routine starten · ${minutesOf("voll", opts)} Min</button>
+      <button class="btn primary big shine" data-start="voll">${icon("play")}Routine starten · ${minutesOf("voll", opts, round())} Min</button>
       <div class="cta-sub">
-        <button class="btn wide" data-start="kurz">Kurz-Routine · ${minutesOf("kurz", opts)} Min</button>
+        <button class="btn wide" data-start="kurz">Kurz-Routine · ${minutesOf("kurz", opts, round())} Min</button>
         <button class="link-btn" data-manual>${icon("plus")}Ohne App gedehnt? Nachtragen</button>
       </div>
     </div>

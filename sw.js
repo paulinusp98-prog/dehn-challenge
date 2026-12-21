@@ -1,5 +1,5 @@
 // Netz zuerst, Cache als Rückfall: Änderungen kommen sofort an, offline läuft die App weiter.
-const CACHE = "dehn-v3";
+const CACHE = "dehn-v4";
 const SHELL = [
   "./",
   "index.html",
@@ -12,6 +12,7 @@ const SHELL = [
   "js/audio.js",
   "js/config.js",
   "js/figures.js",
+  "js/figures-more.js",
   "js/state.js",
   "js/store.js",
   "js/week.js",
