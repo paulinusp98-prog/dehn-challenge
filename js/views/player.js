@@ -25,7 +25,7 @@ export function openPreview(key) {
   const sheet = openSheet(`
     <h2>${routine.title}</h2>
     <p class="muted">${list.length} Übungen · etwa ${minutesOf(key, opts, nr)} Minuten${fast ? " (Testmodus)" : ""}</p>
-    <p class="muted small">${nr ? `Deine ${nr + 1}. Routine: neue Auswahl, andere Übungen als beim letzten Mal.` : "Nach jeder Routine wechseln die Übungen."}${gear ? `<br>Leg bereit: ${gear}.` : ""}</p>
+    <p class="muted small">Einheit ${"ABC"[nr % 3]} · ${nr ? `Deine ${nr + 1}. Routine: neue Auswahl, andere Übungen als beim letzten Mal.` : "Nach jeder Routine wechseln die Übungen."}${gear ? `<br>Leg bereit: ${gear}.` : ""}</p>
     <ol class="strip">${list.map((e) => `
       <li><div class="stage">${figure(e.id)}</div><strong>${esc(e.name)}</strong>
         <small>${e.seconds + opts.extra} s${e.sided ? " je Seite" : ""}</small></li>`).join("")}
@@ -49,7 +49,7 @@ export function openPreview(key) {
   };
 }
 
-const GEAR = [["Stuhl", /Stuhl/], ["Handtuch", /Handtuch/], ["Besenstiel oder Stab", /Stab/], ["Wand oder Türrahmen", /Wand|Türrahmen/], ["Kissen", /Kissen/], ["niedrige Stufe", /Stufe/]];
+const GEAR = [["Stuhl oder Sofa", /Stuhl|Sofa/], ["Handtuch", /Handtuch/], ["Tisch oder Arbeitsplatte", /Tisch|Arbeitsplatte/], ["Wand oder Türrahmen", /Wand|Tür/], ["Kissen", /Kissen/], ["Treppenstufe", /Stufe/]];
 function equipment(list) {
   // nur Position und Anleitung, nicht die leichtere Variante
   const text = list.map((e) => `${e.position} ${e.steps.join(" ")}`).join(" ");
@@ -245,13 +245,15 @@ export function startPlayer(root, list) {
       ${gauge(ex, p)}
       <h1>${esc(ex.name)}</h1>
       <p class="target">${esc(ex.target)}</p>
+      <p class="feel"><strong>${ex.slot === "aufwaermen" ? "Ziel:" : "Hier zieht es:"}</strong> ${esc(ex.feel)}</p>
       ${opts.breath ? `<p class="breath" id="breath" aria-hidden="true">Einatmen …</p>` : ""}
-      <ul class="points">${ex.steps.slice(0, 3).map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
+      <ul class="points">${ex.steps.slice(0, 2).map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
       <details ${wasOpen ? "open" : ""}>
         <summary>Mehr zur Übung ${icon("down")}</summary>
-        ${ex.steps.length > 3 ? `<ul class="points">${ex.steps.slice(3).map((s) => `<li>${esc(s)}</li>`).join("")}</ul>` : ""}
+        ${ex.steps.length > 2 ? `<ul class="points">${ex.steps.slice(2).map((s) => `<li>${esc(s)}</li>`).join("")}</ul>` : ""}
         <div class="block"><span class="eyebrow">Häufige Fehler</span><ul class="points plain">${ex.mistakes.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></div>
         <div class="block"><span class="eyebrow">Leichter</span><p>${esc(ex.easier)}</p></div>
+        <div class="block"><span class="eyebrow">Mehr Zug</span><p>${esc(ex.harder)}</p></div>
         <div class="block"><a class="btn wide" href="${ex.videoUrl}" target="_blank" rel="noopener" id="video">${icon("video")}Video ansehen</a></div>
       </details>` : `
       <span class="eyebrow">${p.type === "switch" ? "Seite wechseln" : "Als Nächstes"}</span>

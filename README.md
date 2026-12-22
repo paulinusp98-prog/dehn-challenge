@@ -1,6 +1,6 @@
 # Dehn-Challenge
 
-Eine kleine App fürs iPhone: Ihr dehnt zu zweit **mindestens 3× pro Woche** und seht gegenseitig euren Fortschritt. Sie führt euch mit Timer und Figuren durch eine Routine von etwa 18 Minuten (oder kurz in etwa 8 Minuten). Alles ist kostenlos.
+Eine kleine App fürs iPhone: Ihr dehnt zu zweit **mindestens 3× pro Woche** und seht gegenseitig euren Fortschritt. Sie führt euch mit Timer und Figuren durch eine Routine von etwa 19 bis 20 Minuten (oder kurz in etwa 8 Minuten). Alles ist kostenlos.
 
 Die Einrichtung macht **eine** von euch einmal am Computer (etwa 20 Minuten). Du brauchst deinen GitHub-Account.
 
@@ -71,9 +71,15 @@ Der gelbe Hinweis „Noch nicht verbunden“ darf **nicht** zu sehen sein. Sonst
 
 ## Die Übungen und ihr Wechsel
 
-84 Übungen in 14 Muskelgruppen, je sechs Varianten. Jede Routine nimmt pro Gruppe eine; nach jeder gemachten Routine ist die nächste dran, nach sechs Einheiten beginnt es von vorn. Nachträge zählen dabei nicht. Die App merkt sich nichts extra: Sie zählt deine Routinen im Verlauf.
+33 Dehnungen in 11 Muskelgruppen, je drei. Jede Routine nimmt pro Gruppe eine, immer in derselben Reihenfolge. Nach jeder gemachten Routine ist die nächste dran, nach drei Einheiten (A, B, C) beginnt es von vorn. Bei drei Einheiten pro Woche kommt also jede Dehnung einmal vor. Nachträge zählen dabei nicht. Die App merkt sich nichts extra: Sie zählt deine Routinen im Verlauf.
 
-**Quellen:** Merkblätter britischer Klinik-Physiotherapien (NHS), NHS-Ratgeber, AAOS OrthoInfo (US-Orthopädenverband), Hospital for Special Surgery. Die Quelle steht in der App bei jeder Übung. Die deutschen Texte und Figuren sind eigene Umsetzungen, Haltezeiten auf 30 bzw. 45 Sekunden vereinheitlicht. **Keine Ärztin und kein Physiotherapeut hat diese Zusammenstellung geprüft.** Bei Schmerzen, Verletzungen oder Vorerkrankungen vorher fachlich abklären.
+**Dosis:** Hüfte, Beine und Wade 60 Sekunden je Seite, sonst 45, Nacken 30. Eine Einheit dauert etwa 19 bis 20 Minuten, die Kurz-Routine (fünf Gruppen, höchstens 45 Sekunden je Seite) etwa 8 Minuten. Bei drei Einheiten sind das für die großen Muskeln 3 Minuten je Muskel und Seite pro Woche. Orientierung:
+
+- [ACSM 2011](https://pubmed.ncbi.nlm.nih.gov/21694556/): insgesamt 60 Sekunden je Übung, mindestens 2 Tage pro Woche, alle großen Muskelgruppen. Der Nacken liegt hier mit 30 Sekunden darunter.
+- [Ingram 2025](https://pubmed.ncbi.nlm.nih.gov/39614059/) (189 Studien): Der Nutzen steigt bis etwa 4 Minuten pro Einheit und 10 Minuten pro Woche, stärkeres Ziehen bringt nicht mehr. Wer mehr will: „Länger (+15 s)“ im Profil oder öfter dehnen.
+- [Warneke 2025](https://pubmed.ncbi.nlm.nih.gov/40513717/) (Fachleute-Konsens): Dehnen verbessert die Beweglichkeit, aber nicht die Haltung, baut kaum Muskeln auf und ist kein allgemeiner Verletzungsschutz.
+
+**Quellen der Übungen:** Merkblätter britischer Klinik-Physiotherapien (NHS), NHS-Ratgeber, AAOS OrthoInfo (US-Orthopädenverband), Hospital for Special Surgery, MyHealth Alberta, Northwestern Health Sciences University, Hinge Health, Physitrack und eine Vergleichsstudie zu Brustdehnungen. Die Quelle steht in der App bei jeder Übung, abgewandelte sind gekennzeichnet. Die deutschen Texte und Figuren sind eigene Umsetzungen. **Keine Ärztin und kein Physiotherapeut hat diese Zusammenstellung geprüft.** Bei Schmerzen, Verletzungen oder Vorerkrankungen vorher fachlich abklären.
 
 ## Kurz testen
 
@@ -90,7 +96,7 @@ Wenn die App schon im Internet steht und es eine neue Version gibt:
 3. **Commit changes**.
 4. Lösch auf GitHub die alten Dateien, die es nicht mehr gibt (Datei anklicken → **⋯** → **Delete file** → **Commit changes**):
    - `css/style.css`
-   - `js/data/exercises.js`
+   - `js/exercises.js`
    - `js/routine.js`
    - `js/ui.js`
    - `icons/make_icons.py`
@@ -112,7 +118,7 @@ Wenn die App schon im Internet steht und es eine neue Version gibt:
 ## Für Änderungen (optional)
 
 - Übungstexte und Zeiten: `js/data/exercises.js`. Kurz-Routine: `js/data/routines.js`. Figuren: `js/figures.js`, `js/figures-more.js`. Farben: `css/tokens.css`.
-- Nach Änderungen in `sw.js` die Version (`dehn-v4`) hochzählen und neue Dateien in die Liste eintragen.
+- Nach Änderungen in `sw.js` die Version (`dehn-v5`) hochzählen und neue Dateien in die Liste eintragen.
 - Lokal ausprobieren: im Ordner `python3 -m http.server` starten und <http://localhost:8000> öffnen. `?fast=1` hinter der Adresse verkürzt alle Zeiten auf ein Zehntel (Vorsicht: Auch diese Einheiten werden gespeichert).
 - Tests: <http://localhost:8000/tests.html>
 - Die Video-Links sind YouTube-Suchen, damit sie nie ins Leere führen.

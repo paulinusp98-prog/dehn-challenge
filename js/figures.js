@@ -81,24 +81,6 @@ const poses = {
     { muscles: [[90, 78, 11, 8, 10]], back: floor() + wall(34), front: arrow("M118 44q14 4 18 18M130 60l6 4 3-8") },
   ),
 
-  "schulter-hinten": standing(
-    [[[80, 70], [114, 80], [154, 80]], [[120, 70], [128, 110], [108, 66]]],
-    { muscles: [[80, 72, 11, 9]], back: floor(), front: arrow("M160 96h-24M143 90l-8 6 8 6") },
-  ),
-
-  trizeps: standing(
-    [[[80, 70], [84, 16], [108, 56]], [[120, 70], [134, 38], [88, 16]]],
-    { muscles: [[81, 44, 6, 17, 4]], back: floor(), front: arrow("M106 10h22M121 4l8 6-8 6") },
-  ),
-
-  quadrizeps: {
-    head: [110, 36], torso: "M107 56L101 108",
-    far: [[[101, 108], [107, 144], [105, 180], [118, 180]], [[106, 62], [134, 82], [163, 72]]],
-    near: [[[101, 108], [99, 148], [72, 114], [68, 104]], [[106, 62], [78, 84], [72, 110]]],
-    muscles: [[101, 130, 6, 17, 4]],
-    back: floor() + wall(166),
-  },
-
   wade: {
     head: [134, 50], torso: "M123 68L96 112",
     far: [[[96, 112], [134, 138], [128, 180], [142, 180]]],
@@ -114,24 +96,6 @@ const poses = {
     muscles: [[92, 147, 8, 15, 33]],
     back: floor() + `<rect x="54" y="176" width="38" height="8" rx="4" ${glass}/>`,
     front: arrow("M108 154h20M121 148l7 6-7 6"),
-  },
-
-  "katze-kuh": {
-    head: [155, 138], torso: "M136 118Q102 68 62 128",
-    far: [[[62, 128], [74, 176], [44, 178]], [[138, 120], [156, 150], [156, 178]]],
-    near: [[[62, 128], [60, 176], [28, 178]], [[138, 120], [138, 150], [140, 178]]],
-    muscles: [[100, 97, 28, 8]],
-    back: floor() + `<path d="M138 120Q102 158 62 128" fill="none" stroke="#7e88b8" stroke-width="3" stroke-dasharray="3 7" stroke-linecap="round"/>` +
-      `<circle cx="160" cy="100" r="13" fill="none" stroke="#7e88b8" stroke-width="2.5" stroke-dasharray="3 6"/>`,
-    front: arrow("M100 80V56M93 63l7-8 7 8M100 148v20M93 161l7 8 7-8"),
-  },
-
-  kindhaltung: {
-    head: [145, 166], torso: "M126 160Q102 126 60 156",
-    near: [[[58, 158], [110, 176], [58, 178], [42, 173]], [[128, 162], [158, 176], [188, 178]]],
-    muscles: [[96, 142, 26, 8, 1]],
-    back: floor(),
-    front: arrow("M164 158h24M182 152l7 6-7 6"),
   },
 
   schmetterling: {
@@ -172,7 +136,7 @@ const poses = {
   },
 };
 
-Object.assign(poses, morePoses({ limb, arrow, floor, wall, glass, standing, standLegs, shoulders, hangRight }));
+Object.assign(poses, morePoses({ limb, arrow, floor, wall, glass, standing, hangRight }));
 
 export const hasFigure = (id) => id in poses;
 

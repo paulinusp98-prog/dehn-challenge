@@ -1,76 +1,49 @@
 // Figuren der weiteren Varianten. Gleicher Stil wie figures.js, gebaut aus wenigen Grundhaltungen.
-export function morePoses({ limb, arrow, floor, wall, glass, standing, standLegs, shoulders, hangRight }) {
-  const line = (d, color = "#8fdcff", width = 3.5) =>
-    `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const towel = (d) => line(d);
-  const rod = (d) => line(d, "#c9b8ff", 4);
-  const hangLeft = [[80, 70], [70, 98], [66, 126]];
-  const relaxed = [hangLeft, hangRight];
-  const front = (arms, muscles, extra = "", more = {}) => standing(arms, { muscles, back: floor(), front: extra, ...more });
+export function morePoses({ limb, arrow, floor, wall, glass, standing, hangRight }) {
+  const post = 'stroke="rgba(200,210,255,.24)" stroke-width="3" stroke-linecap="round"';
 
   // Stuhl von vorn: Sitzfläche, Lehne, Beine.
   const chairBack = `<rect x="66" y="66" width="68" height="62" rx="8" ${glass}/><rect x="60" y="124" width="80" height="9" rx="4" ${glass}/>` +
-    `<path d="M66 133V180M134 133V180" stroke="rgba(200,210,255,.24)" stroke-width="3" stroke-linecap="round"/>`;
+    `<path d="M66 133V180M134 133V180" ${post}/>`;
   const sitLegs = [[[92, 122], [76, 134], [74, 180]], [[108, 122], [124, 134], [126, 180]]];
-  const lap = [[[80, 72], [70, 100], [80, 124]], [[120, 72], [130, 100], [120, 124]]];
   // Sitzend von vorn: Kopf, Arme (ab Schulter), Muskeln, Zusatz
   const chair = (arms, muscles, extra = "", { head = [100, 42], torso = "M100 62V122", sh = [[80, 72], [100, 64], [120, 72]], legs = sitLegs, top = "" } = {}) => ({
     head, torso, near: [...legs, sh, ...arms], muscles, back: floor() + chairBack, front: extra + top,
   });
 
-  // Stuhl von der Seite, Blick nach rechts
-  const stool = (x = 62) => `<rect x="${x}" y="126" width="54" height="8" rx="4" ${glass}/><rect x="${x - 2}" y="62" width="8" height="70" rx="4" ${glass}/>` +
-    `<path d="M${x + 4} 134V180M${x + 48} 134V180" stroke="rgba(200,210,255,.24)" stroke-width="3" stroke-linecap="round"/>`;
-  const seatLegs = { far: [[[86, 122], [126, 128], [128, 180], [140, 180]]], near: [[[86, 122], [122, 124], [120, 180], [134, 180]]] };
-
   // Sitz am Boden von vorn
   const longLeg = [[104, 146], [150, 162], [186, 176]];
 
-  // Rückenlage: Kopf links
-  const supineArm = [[52, 162], [76, 174], [102, 175]];
-  const bentLeg = (dx = 0) => [[102 + dx, 164], [134 + dx, 122], [152 + dx, 172], [164 + dx, 173]];
-  const supine = ({ legs, arms = [supineArm], muscles = [], extra = "", farLegs = [], head = [28, 157], torso = "M47 163L102 164", back = "" }) =>
-    ({ head, torso, far: farLegs, near: [...legs, ...arms], muscles, back: floor(174) + back, front: extra });
-
   // Von oben: liegt auf der Matte, Kopf oben
   const mat = `<rect x="14" y="8" width="172" height="184" rx="22" fill="rgba(160,175,255,.06)" stroke="rgba(200,210,255,.14)"/>`;
-  const topLegs = [[[96, 118], [90, 152], [88, 184]], [[104, 118], [110, 152], [112, 184]]];
-  const top = (arms, muscles, extra = "", { head = [100, 40], legs = topLegs } = {}) =>
-    ({ head, torso: "M100 62V118", near: [...legs, [[78, 72], [100, 66], [122, 72]], ...arms], muscles, back: mat, front: extra });
 
   // Seitlage: Kopf links
   const sideHead = [30, 150];
   const sideTorso = "M50 158L104 164";
 
   // Halbknien, Blick nach rechts
-  const kneel = ({ arms, farArms = [], muscles, extra = "", head = [99, 58], torso = "M98 79Q94 105 99 132", back = "" }) => ({
+  const cushion = (x) => `<rect x="${x}" y="176" width="38" height="8" rx="4" ${glass}/>`;
+  const kneel = ({ arms, farArms = [], muscles, extra = "", head = [99, 58], torso = "M98 79Q94 105 99 132" }) => ({
     head, torso, far: [[[99, 132], [141, 134], [141, 180], [156, 180]], ...farArms],
     near: [[[99, 132], [72, 174], [32, 178]], ...arms], muscles,
-    back: floor() + `<rect x="54" y="176" width="38" height="8" rx="4" ${glass}/>` + back, front: extra,
+    back: floor() + cushion(54), front: extra,
   });
 
-  // Vierfüßler
-  const fours = { far: [[[62, 128], [74, 176], [44, 178]], [[138, 122], [156, 150], [156, 178]]], near: [[[62, 128], [60, 176], [28, 178]]] };
+  // Stuhl von der Seite: rechts von der Person (Lehne rechts) oder links von ihr
+  const chairRight = `<rect x="152" y="112" width="34" height="8" rx="4" ${glass}/><rect x="180" y="70" width="8" height="112" rx="4" ${glass}/><path d="M156 120V180" ${post}/>`;
+  const chairLeft = `<rect x="20" y="130" width="34" height="8" rx="4" ${glass}/><rect x="14" y="80" width="8" height="102" rx="4" ${glass}/><path d="M50 138V180" ${post}/>`;
 
-  const chairBox = `<rect x="152" y="112" width="34" height="8" rx="4" ${glass}/><rect x="180" y="70" width="8" height="112" rx="4" ${glass}/><path d="M156 120V180" stroke="rgba(200,210,255,.24)" stroke-width="3" stroke-linecap="round"/>`;
   const up = (x, y) => arrow(`M${x} ${y}v-20M${x - 6} ${y - 13}l6-8 6 8`);
   const down = (x, y) => arrow(`M${x} ${y}v20M${x - 6} ${y + 13}l6 8 6-8`);
   const right = (x, y) => arrow(`M${x} ${y}h22M${x + 15} ${y - 6}l8 6-8 6`);
   const left = (x, y) => arrow(`M${x} ${y}h-22M${x - 15} ${y - 6}l-8 6 8 6`);
 
   return {
-    // Aufwärmen
     marschieren: {
       head: [100, 38], torso: "M100 58V112",
       far: [[[100, 112], [96, 146], [92, 180]], [[100, 66], [76, 84], [92, 100]]],
       near: [[[100, 112], [134, 122], [130, 156], [140, 160]], [[100, 66], [122, 88], [140, 70]]],
       back: floor(), front: up(156, 156) + up(52, 120),
-    },
-    fersentipps: {
-      head: [90, 38], torso: "M90 58L96 112",
-      far: [[[96, 112], [92, 146], [90, 180], [104, 180]], [[91, 66], [118, 82], [148, 74]]],
-      near: [[[96, 112], [126, 144], [154, 176], [160, 162]], [[91, 66], [112, 96], [140, 92]]],
-      back: floor(), front: right(156, 74),
     },
     kniehebe: {
       head: [100, 38], torso: "M100 58V112",
@@ -84,84 +57,10 @@ export function morePoses({ limb, arrow, floor, wall, glass, standing, standLegs
       near: [[[84, 116], [112, 148], [94, 180], [110, 180]], [[94, 74], [124, 90], [156, 90]]],
       muscles: [[100, 132, 14, 7, 40]], back: floor(), front: down(58, 96),
     },
-    "rumpf-rotation": front(
-      [[[80, 70], [52, 82], [58, 52]], [[120, 70], [148, 82], [142, 52]]], [[100, 94, 12, 16]],
-      arrow("M62 106q38 18 76 0M62 106l2 11M62 106l11-2M138 106l-2 11M138 106l-11-2")),
-
-    // Nacken
     "trapezius-sitz": chair([[[80, 72], [70, 100], [80, 124]], [[120, 72], [130, 100], [120, 124]]], [[110, 62, 13, 6, 30]],
       arrow("M62 30q-12 14-6 32M48 56l8 8 6-10"), { head: [86, 52], torso: "M97 66Q100 68 100 80V122" }),
-    levator: chair([[[80, 72], [68, 100], [72, 132]]], [[109, 66, 8, 14, 35]], down(146, 40),
-      { head: [84, 52], torso: "M97 66Q100 68 100 80V122", top: limb([[120, 72], [138, 40], [92, 36]]) }),
-    skalenus: chair([[[80, 72], [68, 100], [72, 132]], [[120, 72], [130, 100], [120, 124]]], [[108, 58, 6, 13, -20]],
-      arrow("M60 56q-10-18 4-32M58 30l7-7 4 10"), { head: [80, 40], torso: "M94 58Q100 64 100 80V122" }),
-    "kinn-zurueck": {
-      head: [92, 46], torso: "M88 64L86 122", ...{ far: seatLegs.far, near: [...seatLegs.near, [[88, 72], [96, 104], [114, 122]]] },
-      muscles: [[84, 60, 7, 9]], back: floor() + stool(), front: left(140, 46),
-    },
-    "nacken-drehen": chair(lap, [[111, 60, 8, 12, -30]], arrow("M74 24q26-18 52 0M126 24l-11-1M126 24l-2-11"),
-      { head: [100, 42], top: `<path d="M112 34q7 9 0 18" fill="none" stroke="#7e88b8" stroke-width="2.5" stroke-linecap="round"/>` }),
-
-    // Brust
-    "brust-haende": {
-      head: [112, 40], torso: "M107 60Q96 86 98 112",
-      far: [[[98, 112], [96, 146], [94, 180], [108, 180]]],
-      near: [[[98, 112], [104, 146], [104, 180], [118, 180]], [[104, 68], [76, 96], [56, 118]]],
-      muscles: [[112, 78, 8, 11, 10]], back: floor(), front: up(40, 112),
-    },
-    "brust-sitz": chair([[[80, 72], [48, 76], [22, 66]], [[120, 72], [152, 76], [178, 66]]], [[90, 80, 10, 8], [110, 80, 10, 8]],
-      arrow("M36 100q-10-10-10-22M26 78l-5 8M26 78l8 6M164 100q10-10 10-22M174 78l5 8M174 78l-8 6")),
-    "brust-kopf": top([[[78, 72], [40, 56], [82, 26]], [[122, 72], [160, 56], [118, 26]]], [[88, 78, 10, 8], [112, 78, 10, 8]],
-      down(28, 70) + down(172, 70)),
-    "brust-druecken": front([[[80, 70], [72, 34], [96, 12]], [[120, 70], [128, 34], [104, 12]]], [[90, 78, 9, 9], [110, 78, 9, 9]],
-      up(52, 50) + up(148, 50)),
-    "brust-rolle": supine({
-      legs: [bentLeg()], arms: [[[58, 162], [40, 126], [24, 144]]], muscles: [[66, 154, 14, 8]],
-      back: `<circle cx="66" cy="175" r="8" ${glass}/>`, extra: arrow("M52 112q-22 4-28 18M24 130l1-11M24 130l11-1"),
-    }),
-
-    // Schulter
-    "schulter-innen": front([[[80, 70], [66, 100], [90, 112]], [[120, 70], [138, 98], [128, 114]]], [[82, 72, 10, 10]],
-      rod("M76 113L148 113") + right(146, 132)),
-    "schulter-aussen": front([[[80, 70], [74, 104], [46, 96]], [[120, 70], [122, 104], [88, 94]]], [[80, 74, 10, 10]],
-      rod("M30 97L108 93") + left(40, 116)),
-    sleeper: {
-      head: [30, 148], torso: "M52 160L106 166",
-      near: [[[106, 166], [146, 156], [168, 176]], [[106, 166], [142, 170], [176, 178]], [[62, 162], [96, 176], [98, 144]], [[60, 154], [82, 128], [96, 148]]],
-      muscles: [[62, 162, 11, 10]], back: floor(178) + `<rect x="12" y="160" width="38" height="14" rx="7" ${glass}/>`, front: down(122, 118),
-    },
-    "schulter-vor": {
-      head: [96, 42], torso: "M90 62Q76 88 86 112",
-      far: [[[86, 112], [82, 146], [80, 180], [94, 180]]],
-      near: [[[86, 112], [92, 146], [92, 180], [106, 180]], [[88, 70], [124, 82], [162, 80]]],
-      muscles: [[80, 80, 8, 14, 20]], back: floor(), front: right(164, 98),
-    },
-    gebetsgriff: top([[[78, 72], [72, 34], [97, 12]], [[122, 72], [128, 34], [103, 12]]], [[100, 76, 18, 8]],
-      arrow("M52 40q-22 16-20 40M32 80l-6-9M32 80l8-8M148 40q22 16 20 40M168 80l6-9M168 80l-8-8")),
-
-    // Trizeps & Flanke
-    "seitneige-stand": {
-      head: [72, 44], torso: "M82 62Q102 86 100 116",
-      near: [...standLegs, [[66, 76], [86, 66], [104, 60]], [[66, 76], [60, 108], [72, 138]], [[104, 60], [120, 88], [124, 116]]],
-      muscles: [[108, 90, 8, 18, -18]], back: floor(), front: down(46, 112),
-    },
-    "seitneige-arm": chair([[[68, 82], [58, 108], [62, 128]]], [[110, 92, 8, 20, -20]], arrow("M60 24q-20 4-28 22M32 46l0-11M32 46l10-4"),
-      { head: [74, 52], torso: "M84 72Q104 94 100 122", sh: [[68, 82], [86, 74], [104, 68]], top: limb([[104, 68], [112, 26], [66, 18]]) }),
-    "seitneige-nacken": chair([], [[110, 92, 8, 20, -20]], arrow("M56 30q-20 8-26 30M30 60l-3-11M30 60l10-5"),
-      { head: [76, 50], torso: "M86 70Q104 94 100 122", sh: [[68, 82], [86, 72], [104, 66]],
-        top: limb([[68, 82], [42, 56], [66, 36]]) + limb([[104, 66], [122, 30], [88, 34]]) }),
-    "arme-hoch": {
-      head: [88, 50], torso: "M90 70L86 122", far: [...seatLegs.far, [[92, 76], [104, 44], [112, 12]]],
-      near: [...seatLegs.near, [[90, 76], [94, 42], [98, 12]]],
-      muscles: [[84, 84, 8, 14, -8]], back: floor() + stool(), front: up(130, 44),
-    },
-    "reichen-seit": {
-      head: [122, 44], torso: "M116 62Q102 86 100 116",
-      near: [...standLegs, [[98, 70], [118, 70], [136, 72]], [[98, 72], [134, 90], [172, 80]], [[136, 72], [160, 66], [188, 62]]],
-      muscles: [[94, 92, 8, 18, 18]], back: floor(), front: right(150, 110),
-    },
-
-    // Oberschenkel vorne
+    levator: chair([[[120, 72], [132, 100], [128, 132]]], [[109, 66, 8, 14, 35]], down(146, 40),
+      { head: [84, 52], torso: "M97 66Q100 68 100 80V122", top: limb([[80, 72], [58, 40], [86, 36]]) }),
     "quad-seite": {
       head: sideHead, torso: sideTorso, far: [[[104, 164], [144, 170], [184, 172]]],
       near: [[[104, 164], [146, 154], [116, 126]], [[60, 158], [86, 132], [116, 126]], [[56, 162], [30, 176], [16, 158]]],
@@ -172,200 +71,27 @@ export function morePoses({ limb, arrow, floor, wall, glass, standing, standLegs
       near: [[[104, 168], [148, 170], [122, 128]], [[62, 158], [92, 126], [122, 128]], [[58, 164], [46, 178], [20, 176]]],
       muscles: [[126, 171, 20, 7]], back: floor(178), front: arrow("M146 118q-10-12-28-10M118 108l9-6M118 108l7 8"),
     },
-    "quad-huefte": {
-      head: sideHead, torso: sideTorso, far: [[[104, 164], [132, 128], [166, 154]]],
-      near: [[[104, 164], [128, 176], [164, 142]], [[60, 158], [112, 132], [164, 142]]],
-      muscles: [[116, 170, 16, 7, 28]], back: floor(180), front: arrow("M178 120q10 26-4 46M174 166l0-11M174 166l10-4"),
-    },
-    "quad-gegenhand": {
-      head: [96, 36], torso: "M97 56L101 108",
-      far: [[[101, 108], [107, 144], [105, 180], [118, 180]], [[98, 62], [132, 80], [163, 70]]],
-      near: [[[101, 108], [96, 148], [68, 116], [62, 108]], [[98, 62], [90, 98], [66, 112]]],
-      muscles: [[99, 130, 6, 17, 6]], back: floor() + wall(166),
-    },
-    "quad-druck": {
-      head: [112, 36], torso: "M108 56L104 108",
-      far: [[[104, 108], [110, 144], [108, 180], [122, 180]], [[107, 62], [134, 82], [163, 72]]],
-      near: [[[104, 108], [94, 148], [60, 134], [54, 126]], [[107, 62], [70, 90], [58, 128]]],
-      muscles: [[99, 128, 6, 17, 12]], back: floor() + wall(166), front: left(52, 156) + right(118, 104),
-    },
-
-    // Wade
     "wade-knie": {
       head: [132, 58], torso: "M122 76L96 118",
       far: [[[96, 118], [136, 142], [128, 180], [142, 180]]],
       near: [[[96, 118], [98, 152], [62, 180], [78, 180]], [[122, 78], [142, 100], [167, 82]]],
       muscles: [[76, 169, 14, 6, -38]], back: floor() + wall(170), front: down(56, 112),
     },
-    "wade-handtuch": {
-      head: [52, 82], torso: "M56 102L66 164",
-      far: [[[66, 164], [104, 136], [112, 174]]],
-      near: [[[66, 164], [116, 170], [162, 170], [164, 144]], [[58, 108], [78, 138], [104, 144]]],
-      muscles: [[136, 171, 20, 6, 0]], back: floor(176), front: towel("M104 144L164 144Q176 152 166 170") + left(160, 122),
-    },
-    "wade-stuhl": {
-      head: [128, 48], torso: "M119 67L96 112",
-      far: [[[96, 112], [134, 138], [128, 180], [142, 180]]],
-      near: [[[96, 112], [74, 146], [50, 180], [66, 180]], [[119, 70], [134, 100], [158, 112]]],
-      muscles: [[62, 162, 15, 7, -53]], back: floor() + chairBox,
-    },
-    fussgelenk: {
-      head: [70, 46], torso: "M72 66L76 122",
-      far: [[[76, 122], [110, 128], [112, 180], [124, 180]]],
-      near: [[[76, 122], [120, 124], [164, 130], [170, 108]], [[72, 74], [68, 104], [82, 126]]],
-      muscles: [[144, 130, 17, 6, 8]], back: floor() + stool(52), front: arrow("M182 108q10 16 0 34M182 108l-1 11M182 108l10 5M182 142l-1-11M182 142l10-5"),
-    },
-    "wade-unterarme": {
-      head: [150, 58], torso: "M132 72L98 112",
-      far: [[[98, 112], [136, 138], [130, 180], [144, 180]]],
-      near: [[[98, 112], [74, 146], [50, 180], [66, 180]], [[132, 74], [160, 92], [166, 60]]],
-      muscles: [[64, 162, 15, 7, -53]], back: floor() + wall(170), front: right(112, 100),
-    },
-
-    // Hüftbeuger
     ausfallschritt: {
       head: [106, 56], torso: "M105 76Q100 102 100 130",
       far: [[[100, 130], [146, 134], [148, 180], [163, 180]]],
       near: [[[100, 130], [62, 166], [20, 176]], [[105, 84], [120, 112], [140, 130]]],
       muscles: [[88, 143, 7, 15, 48]], back: floor(), front: right(108, 156),
     },
-    bettkante: {
-      head: [28, 105], torso: "M47 112L106 114",
-      far: [[[106, 114], [92, 70], [120, 66]], [[52, 110], [68, 84], [96, 72]]],
-      near: [[[106, 114], [148, 126], [146, 168], [156, 172]]],
-      muscles: [[126, 120, 18, 7, 16]], back: floor() + `<rect x="12" y="124" width="112" height="14" rx="6" ${glass}/><path d="M22 138V180M114 138V180" stroke="rgba(200,210,255,.24)" stroke-width="4" stroke-linecap="round"/>`,
-      front: down(172, 130),
-    },
     "hueftbeuger-arm": kneel({
       arms: [[[97, 86], [112, 50], [96, 16]]], farArms: [[[99, 86], [118, 112], [130, 132]]],
       muscles: [[92, 147, 8, 15, 33], [96, 104, 6, 18]], extra: right(114, 154),
-    }),
-    "knie-umarmen-tief": supine({
-      legs: [[[102, 164], [142, 172], [184, 172]], [[102, 164], [96, 114], [134, 122]]],
-      arms: [[[52, 160], [76, 138], [98, 116]]], muscles: [[112, 167, 15, 7]], extra: left(94, 90) + down(160, 144),
-    }),
-    "hueftbeuger-stuhl": kneel({
-      arms: [[[97, 86], [128, 98], [160, 114]]], muscles: [[92, 147, 8, 15, 33]], back: chairBox, extra: right(104, 156),
-    }),
-
-    // Wirbelsäule bewegen
-    "becken-kippen": supine({
-      legs: [bentLeg()], muscles: [[92, 163, 14, 8]], extra: arrow("M76 140q20-16 42 0M118 140l-11-1M118 140l-2-11M76 140l11-1M76 140l2-11"),
-    }),
-    faedeln: {
-      head: [146, 100], torso: "M136 116Q100 108 62 128", far: fours.far,
-      near: [...fours.near, [[136, 116], [150, 66], [158, 22]]],
-      muscles: [[108, 112, 16, 8, -6]], back: floor(), front: arrow("M186 74q2-30-16-48M170 26l1 12M170 26l12 3"),
-    },
-    "sitz-katze": {
-      head: [112, 66], torso: "M100 78Q62 92 84 122", far: seatLegs.far,
-      near: [...seatLegs.near, [[98, 82], [108, 112], [120, 124]]],
-      muscles: [[76, 100, 8, 18, 14]], back: floor() + stool() + `<path d="M84 122Q98 88 100 62" fill="none" stroke="#7e88b8" stroke-width="3" stroke-dasharray="3 7" stroke-linecap="round"/>`,
-      front: arrow("M142 62q14 14 4 32M146 94l-1-11M146 94l10-5"),
-    },
-    lehne: {
-      head: [50, 66], torso: "M62 76Q92 90 86 122", far: seatLegs.far,
-      near: [...seatLegs.near, [[66, 80], [94, 96], [74, 72]]],
-      muscles: [[78, 92, 14, 7, 30]], back: floor() + stool(), front: arrow("M44 34q-24 6-26 32M18 66l-5-9M18 66l9-6"),
-    },
-    "sitz-drehen": chair([], [[104, 98, 11, 17, 8]], arrow("M58 108q42 24 84 0M142 108l-11-1M142 108l-4 10"),
-      { top: limb([[80, 72], [88, 100], [116, 76]]) + limb([[120, 72], [114, 102], [84, 78]]) }),
-
-    // Rücken
-    sphinx: {
-      head: [44, 100], torso: "M62 118Q82 158 120 170", far: [[[120, 170], [152, 172], [186, 174]]],
-      near: [[[120, 170], [150, 176], [184, 178]], [[62, 122], [68, 172], [32, 174]]],
-      muscles: [[92, 156, 16, 8, 34]], back: floor(178), front: up(22, 96),
-    },
-    kobra: {
-      head: [54, 68], torso: "M68 90Q80 150 122 170", far: [[[122, 170], [154, 172], [186, 174]]],
-      near: [[[122, 170], [152, 176], [184, 178]], [[68, 96], [64, 134], [62, 176], [48, 176]]],
-      muscles: [[86, 140, 9, 18, -30]], back: floor(178), front: up(30, 80),
-    },
-    "knie-brust": supine({
-      legs: [[[102, 162], [80, 118], [122, 112]], [[102, 162], [90, 116], [132, 118]]],
-      arms: [[[52, 160], [82, 142], [96, 116]]], muscles: [[100, 164, 14, 9]], extra: left(150, 88),
-    }),
-    "vorbeuge-sitz": {
-      head: [138, 134], torso: "M128 118Q104 90 82 122", far: seatLegs.far,
-      near: [...seatLegs.near, [[124, 118], [142, 148], [140, 174]]],
-      muscles: [[100, 100, 20, 8, -8]], back: floor() + stool(56), front: down(166, 104),
-    },
-    "vorbeuge-stand": {
-      head: [146, 122], torso: "M132 108Q108 66 80 102",
-      far: [[[80, 102], [88, 140], [90, 180], [104, 180]]],
-      near: [[[80, 102], [76, 140], [74, 180], [88, 180]], [[130, 108], [134, 136], [128, 162]]],
-      muscles: [[104, 84, 18, 8, -4], [80, 124, 6, 16]], back: floor(), front: down(170, 100),
-    },
-
-    // Hüfte innen & außen
-    "ausfall-seit": {
-      head: [76, 56], torso: "M80 76L92 122",
-      near: [[[92, 122], [52, 142], [50, 180], [36, 180]], [[92, 122], [132, 152], [170, 180], [184, 180]],
-        [[64, 90], [82, 80], [102, 86]], [[64, 90], [50, 116], [52, 138]], [[102, 86], [84, 116], [56, 138]]],
-      muscles: [[124, 146, 20, 7, 37]], back: floor(), front: left(44, 100),
-    },
-    "wand-adduktor": {
-      head: [128, 48], torso: "M118 66L96 112",
-      far: [[[96, 112], [134, 138], [128, 180], [142, 180]]],
-      near: [[[96, 112], [72, 146], [48, 180], [34, 172]], [[118, 68], [142, 92], [167, 74]]],
-      muscles: [[82, 132, 6, 18, 38]], back: floor() + wall(170), front: right(112, 112),
-    },
-    "schmetterling-ellbogen": {
-      head: [100, 72], torso: "M100 92V140",
-      near: [[[96, 144], [30, 146], [95, 176]], [[104, 144], [170, 146], [105, 176]],
-        [[78, 104], [100, 96], [122, 104]], [[78, 104], [50, 140], [92, 170]], [[122, 104], [150, 140], [108, 170]]],
-      muscles: [[62, 158, 24, 7, -25], [138, 158, 24, 7, 25]], back: floor(182), front: down(26, 108) + down(174, 108),
-    },
-    graetsche: {
-      head: [132, 94], torso: "M118 112Q102 128 92 158",
-      near: [[[88, 160], [42, 170], [10, 178]], [[96, 160], [146, 168], [188, 178]],
-        [[118, 114], [142, 140], [176, 168]], [[108, 122], [126, 150], [160, 170]]],
-      muscles: [[140, 170, 20, 6, 8], [96, 128, 8, 16, 36]], back: floor(182), front: arrow("M140 62q22 6 30 28M170 90l-9-6M170 90l2-11"),
-    },
-    itb: {
-      head: [80, 40], torso: "M86 60Q96 88 110 112",
-      far: [[[110, 112], [90, 146], [78, 180], [66, 180]]],
-      near: [[[110, 112], [132, 146], [148, 180], [160, 180]], [[86, 68], [112, 96], [118, 112]], [[86, 66], [130, 58], [166, 66]]],
-      muscles: [[118, 122, 7, 18, -34]], back: floor() + wall(170), front: right(128, 100),
-    },
-
-    // Beinrückseite
-    "haende-bein": supine({
-      farLegs: [bentLeg()], legs: [[[102, 164], [104, 116], [106, 68], [94, 66]]],
-      arms: [[[52, 161], [80, 134], [106, 104]]], muscles: [[103, 138, 7, 19]], extra: left(92, 88),
     }),
     "sitz-bein": {
       head: [104, 100], torso: "M90 112Q70 132 62 164",
       far: [[[62, 164], [96, 142], [108, 172]]],
       near: [[[62, 164], [116, 170], [168, 172], [168, 154]], [[90, 118], [122, 144], [160, 160]]],
       muscles: [[104, 172, 24, 6]], back: floor(178), front: arrow("M128 90q22 6 28 28M156 118l-9-6M156 118l2-11"),
-    },
-    "stand-bein": {
-      head: [112, 52], torso: "M100 70Q84 86 76 112",
-      far: [[[76, 112], [96, 142], [78, 180], [92, 180]]],
-      near: [[[76, 112], [114, 144], [152, 176], [154, 160]], [[98, 76], [104, 110], [94, 134]]],
-      muscles: [[104, 139, 20, 6, 40]], back: floor(), front: arrow("M168 162q6-10-2-18M166 144l0 10M166 144l9 3"),
-    },
-    "stand-stuhl": {
-      head: [96, 40], torso: "M86 58Q74 80 72 108",
-      far: [[[72, 108], [74, 144], [72, 180], [86, 180]]],
-      near: [[[72, 108], [108, 128], [146, 148], [150, 132]], [[84, 66], [92, 98], [96, 116]], [[84, 66], [128, 80], [163, 70]]],
-      muscles: [[100, 123, 18, 6, 29]], back: floor() + wall(166) + `<rect x="126" y="150" width="40" height="30" rx="5" ${glass}/>`,
-    },
-    "stuhl-bein": {
-      head: [112, 56], torso: "M102 72Q86 92 78 120",
-      far: [[[78, 120], [114, 126], [116, 180], [128, 180]]],
-      near: [[[78, 120], [124, 148], [166, 176], [170, 160]], [[100, 80], [108, 110], [104, 128]]],
-      muscles: [[104, 136, 20, 6, 32]], back: floor() + stool(48), front: arrow("M142 50q16 12 16 32M158 82l-7-8M158 82l6-9"),
-    },
-
-    // Gesäß
-    "knie-schulter": {
-      head: [96, 52], torso: "M98 72L102 150",
-      near: [[[104, 152], [150, 168], [112, 178]], [[98, 150], [128, 108], [146, 172]], [[82, 86], [100, 78], [120, 86]],
-        [[120, 86], [146, 118], [120, 118]], [[82, 86], [90, 126], [126, 110]]],
-      muscles: [[106, 152, 13, 9]], back: floor(182), front: left(150, 90),
     },
     "piriformis-sitz": {
       head: [66, 66], torso: "M68 86L76 162",
@@ -380,31 +106,105 @@ export function morePoses({ limb, arrow, floor, wall, glass, standing, standLegs
         [[116, 90], [152, 128], [146, 174]], [[76, 88], [88, 128], [132, 124]]],
       muscles: [[94, 154, 12, 10]], back: floor(180), front: arrow("M68 26q24-18 50-2M68 26l11-1M68 26l3-11"),
     },
-    "knie-einzeln": supine({
-      legs: [[[102, 164], [142, 172], [184, 172]], [[102, 164], [82, 120], [126, 116]]],
-      arms: [[[52, 160], [82, 142], [96, 118]]], muscles: [[102, 164, 13, 9]], extra: left(150, 90),
-    }),
     neunzig: {
       head: [104, 60], torso: "M101 80L92 148",
       near: [[[92, 150], [148, 166], [96, 180]], [[92, 150], [46, 164], [30, 134]], [[100, 88], [130, 120], [132, 164]], [[100, 88], [84, 126], [112, 170]]],
       muscles: [[92, 150, 13, 10], [120, 158, 18, 6, 16]], back: floor(182), front: arrow("M140 62q14 8 18 24M158 86l-8-6M158 86l3-10"),
     },
 
-    // Ausklang
-    knierollen: top([[[78, 72], [50, 84], [24, 84]], [[122, 72], [150, 84], [176, 84]]], [[100, 108, 14, 10]],
-      arrow("M64 150q36 24 72 0M136 150l-11 0M136 150l-3 10M64 150l11 0M64 150l3 10"),
-      { legs: [[[96, 118], [120, 140], [98, 164]], [[104, 118], [132, 134], [112, 164]]] }),
-    "arme-offen": top([[[78, 72], [56, 104], [40, 134]], [[122, 72], [144, 104], [160, 134]]], [[100, 80, 18, 10]],
-      `<circle cx="100" cy="90" r="20" fill="none" stroke="#7e88b8" stroke-width="2.5" stroke-dasharray="3 6"/>`),
-    "rotation-lehne": chair([], [[100, 90, 13, 14]], arrow("M54 46q-6 30 12 46M66 92l-11-3M66 92l-1-11") + arrow("M146 92q18-16 12-46M158 46l-7 8M158 46l5 10"),
-      { top: limb([[80, 72], [96, 108], [118, 74]]) + limb([[120, 72], [104, 108], [82, 74]]) }),
-    "hand-in-hand": {
-      head: [104, 40], torso: "M101 60Q96 86 98 112",
-      far: [[[98, 112], [94, 146], [94, 180], [108, 180]]],
-      near: [[[98, 112], [106, 146], [104, 180], [118, 180]], [[99, 68], [78, 100], [82, 122]]],
-      muscles: [[108, 80, 8, 11]], back: floor(), front: `<circle cx="112" cy="82" r="16" fill="none" stroke="#7e88b8" stroke-width="2.5" stroke-dasharray="3 6"/>`,
+    // Wade: auf der Stufe, Ferse ragt über die Kante nach unten
+    "wade-stufe": {
+      head: [112, 34], torso: "M108 54L104 104",
+      far: [[[104, 104], [114, 132], [114, 158], [130, 158]]],
+      near: [[[104, 104], [96, 136], [90, 168], [108, 157]], [[108, 62], [122, 92], [156, 92]]],
+      muscles: [[95, 141, 7, 15, 11]],
+      back: floor() + `<rect x="103" y="162" width="83" height="20" rx="3" ${glass}/><rect x="162" y="142" width="24" height="20" rx="3" ${glass}/>` +
+        `<path d="M158 93V162M138 98L190 84" stroke="rgba(200,210,255,.45)" stroke-width="4" stroke-linecap="round"/>`,
+      front: down(68, 160),
     },
-    "kopf-haende": chair([], [[90, 84, 10, 9], [110, 84, 10, 9]], left(36, 56) + right(164, 56),
-      { top: limb([[80, 72], [50, 46], [82, 30]]) + limb([[120, 72], [150, 46], [118, 30]]) }),
+
+    // Brust
+    "brust-hoch": standing(
+      [[[80, 70], [49, 52], [47, 18]], hangRight],
+      { muscles: [[82, 80, 12, 7, 35]], back: floor() + wall(34), front: arrow("M118 44q14 4 18 18M130 60l6 4 3-8") },
+    ),
+    "brust-tuer": {
+      head: [100, 40], torso: "M100 60V116",
+      near: [[[100, 116], [114, 144], [118, 172]], [[100, 116], [84, 148], [88, 184]],
+        [[80, 70], [100, 62], [120, 70]], [[80, 70], [48, 70], [47, 36]], [[120, 70], [152, 70], [153, 36]]],
+      muscles: [[87, 79, 10, 8, -10], [113, 79, 10, 8, 10]],
+      back: floor() + wall(32) + wall(158) + `<rect x="32" y="6" width="136" height="9" rx="3" ${glass}/>`,
+    },
+
+    // Latissimus
+    "lat-tisch": {
+      head: [132, 112], torso: "M70 100Q94 108 118 105",
+      far: [[[70, 100], [86, 140], [84, 180], [98, 180]], [[118, 100], [146, 94], [172, 93]]],
+      near: [[[70, 102], [68, 141], [66, 180], [80, 180]]],
+      muscles: [[110, 106, 13, 8, -5]],
+      back: floor() + `<rect x="144" y="99" width="46" height="8" rx="4" ${glass}/><path d="M150 107V180M184 107V180" ${post}/>`,
+      front: limb([[118, 105], [144, 100], [170, 95]]) + down(108, 124),
+    },
+    "lat-stuhl": {
+      head: [140, 145], torso: "M68 122Q92 134 122 136",
+      far: [[[68, 122], [92, 174], [58, 178]], [[122, 132], [156, 106], [160, 74]]],
+      near: [[[68, 122], [76, 176], [40, 178]], [[122, 136], [162, 108], [168, 76]]],
+      muscles: [[106, 133, 17, 8, 10]], back: floor() + chairRight,
+      front: down(106, 152),
+    },
+    "kindhaltung-seit": {
+      head: [145, 62], torso: "M98 148Q82 104 128 76",
+      near: [[[94, 150], [58, 124], [95, 178]], [[106, 150], [144, 128], [107, 178]],
+        [[118, 64], [128, 76], [138, 88]], [[118, 64], [136, 43], [157, 25]], [[138, 88], [163, 73], [182, 50]]],
+      muscles: [[94, 106, 9, 24, 18]], back: mat,
+      front: arrow("M82 46q14-24 48-22M130 24l-9-7M130 24l-8 8"),
+    },
+
+    // Oberschenkel vorne: hinterer Fuß auf dem Stuhl
+    "quad-sofa": {
+      head: [103, 52], torso: "M101 73Q97 100 98 130",
+      far: [[[98, 130], [140, 134], [140, 180], [155, 180]]],
+      near: [[[98, 130], [70, 174], [54, 126], [34, 127]], [[100, 82], [112, 110], [134, 130]]],
+      muscles: [[88, 150, 8, 17, 34]], back: floor() + cushion(52) + chairLeft,
+      front: up(128, 74),
+    },
+
+    // Beinrückseite: Ferse an der Wand neben der Tür
+    "bein-wand": {
+      head: [28, 157], torso: "M47 163L102 164",
+      far: [[[102, 166], [146, 172], [184, 174]]],
+      near: [[[102, 164], [108, 118], [112, 70], [96, 66]], [[52, 162], [76, 174], [94, 175]]],
+      muscles: [[110, 134, 7, 20, 7]], back: floor(176) + wall(117, 11),
+      front: up(142, 82),
+    },
+
+    // Hüfte innen
+    "wand-graetsche": {
+      head: [100, 174], torso: "M100 152V114",
+      near: [[[94, 112], [62, 78], [30, 42]], [[106, 112], [138, 78], [170, 42]],
+        [[79, 148], [100, 154], [121, 148]], [[79, 148], [56, 160], [34, 174]], [[121, 148], [144, 160], [166, 174]]],
+      muscles: [[84, 95, 7, 18, -45], [116, 95, 7, 18, 45]],
+      back: `<rect x="10" y="8" width="180" height="108" rx="6" ${glass}/>`,
+      front: arrow("M22 62q-8 18 2 36M24 98l-8-7M24 98l2-11M178 62q8 18-2 36M176 98l8-7M176 98l-2-11"),
+    },
+    "adduktor-knien": {
+      head: [94, 92], torso: "M95 112V124",
+      near: [[[92, 126], [94, 176]], [[108, 126], [146, 148], [180, 176], [192, 178]],
+        [[70, 122], [95, 114], [120, 122]], [[70, 122], [66, 152], [68, 180], [58, 180]], [[120, 122], [124, 152], [122, 180], [132, 180]]],
+      muscles: [[145, 151, 23, 7, 38]],
+      back: floor(182) + `<rect x="76" y="176" width="36" height="9" rx="4" ${glass}/>`,
+      front: right(158, 126),
+    },
+
+    // Wirbelsäule: offenes Buch
+    buch: {
+      head: [112, 40], torso: "M100 62Q96 92 100 120",
+      far: [[[96, 120], [96, 154], [96, 186]]],
+      near: [[[104, 120], [54, 134], [68, 172]], [[78, 72], [100, 66], [122, 72]], [[78, 72], [52, 72], [26, 72]], [[122, 72], [148, 70], [174, 66]]],
+      muscles: [[101, 80, 18, 9]],
+      back: mat + `<rect x="34" y="124" width="42" height="24" rx="9" ${glass}/>`,
+      front: `<path d="M28 62Q100 -22 170 56" fill="none" stroke="#ffc46e" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="3 7" opacity=".9"/>` +
+        arrow("M170 56l-11-4M170 56l1-12"),
+    },
   };
 }

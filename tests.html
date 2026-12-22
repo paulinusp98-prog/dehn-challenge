@@ -63,34 +63,39 @@ test("Verlauf ab Challenge-Start oder erstem Eintrag", () => {
   eq(W.history(s("2026-12-15"), "2026-12-22"), ["2026-12-21", "2026-12-14"]);
 });
 
-test("84 Übungen mit vollständigen Angaben, Quelle und Figur", () => {
-  eq(exercises.length, 84);
-  eq(new Set(exercises.map((e) => e.id)).size, 84);
-  eq([SLOTS.length, ...new Set(SLOTS.map((g) => g.variants.length))], [14, 6]);
+test("33 Übungen in 11 Gruppen zu drei, vollständige Angaben, Quelle und Figur", () => {
+  eq(exercises.length, 33);
+  eq(new Set(exercises.map((e) => e.id)).size, 33);
+  eq([SLOTS.length, ...new Set(SLOTS.map((g) => g.variants.length))], [11, 3]);
   for (const e of exercises) if (!e.src?.length || e.src.some((k) => !SOURCES[k]?.[1].startsWith("https://"))) throw new Error(`${e.id}: Quelle`);
   for (const e of exercises) {
-    for (const k of ["id", "name", "target", "position", "seconds", "easier", "videoUrl"]) if (!e[k]) throw new Error(`${e.id}: ${k} fehlt`);
+    for (const k of ["id", "name", "target", "position", "seconds", "feel", "easier", "harder", "videoUrl"]) if (!e[k]) throw new Error(`${e.id}: ${k} fehlt`);
     if (e.steps.length < 2 || e.steps.length > 4 || !e.mistakes.length) throw new Error(`${e.id}: Texte`);
     if (!hasFigure(e.id) || /NaN|undefined/.test(figure(e.id))) throw new Error(`${e.id}: Figur`);
   }
 });
+test("Alle Quellen werden benutzt", () => {
+  const used = new Set(exercises.flatMap((e) => e.src));
+  eq(Object.keys(SOURCES).filter((k) => !used.has(k)), []);
+});
 test("Ablauf: Vorbereitung, Seitenwechsel, Haltezeit wie im Plan", () => {
   const list = routineList();
   const p = buildPhases(list);
-  eq(p.filter((x) => x.type === "prep").length, 14);
+  eq(p.filter((x) => x.type === "prep").length, 11);
   eq(p.filter((x) => x.type === "switch").length, list.filter((e) => e.sided).length);
   eq(holdTotal(p), list.reduce((a, e) => a + e.seconds * (e.sided ? 2 : 1), 0));
   eq(p.slice(2, 6).map((x) => x.type + x.side), ["prepLinks", "holdLinks", "switchRechts", "holdRechts"]);
 });
-test("Wechsel: jede Einheit andere Übungen, gleiche Gruppen, nach sechs von vorn", () => {
+test("Wechsel: drei Einheiten ohne gemeinsame Übung, gleiche Gruppen, dann von vorn", () => {
   const ids = (n, key = "voll") => routineList(key, n).map((e) => e.id);
-  for (let n = 1; n < 6; n++) eq(ids(n).some((id, i) => ids(0)[i] === id), false);
-  eq(new Set([0, 1, 2, 3, 4, 5].flatMap((n) => ids(n))).size, 84);
-  eq(ids(6), ids(0));
-  eq(routineList("voll", 3).map((e) => e.slot), SLOTS.map((g) => g.id));
-  for (let n = 0; n < 6; n++) {
-    const min = [minutesOf("voll", {}, n), minutesOf("kurz", {}, n)];
-    if (min[0] < 15 || min[0] > 20 || min[1] < 7 || min[1] > 10) throw new Error(`Runde ${n}: ${min}`);
+  const all = [0, 1, 2].flatMap((n) => ids(n));
+  eq([all.length, new Set(all).size], [33, 33]);
+  eq(ids(3), ids(0));
+  for (let n = 0; n < 3; n++) eq(routineList("voll", n).map((e) => e.slot), SLOTS.map((g) => g.id));
+  for (let n = 0; n < 3; n++) {
+    const sec = (key) => buildPhases(routineList(key, n)).reduce((a, p) => a + p.seconds, 0) / 60;
+    const min = [sec("voll"), sec("kurz")];
+    if (min[0] < 18 || min[0] > 21 || min[1] < 7 || min[1] > 9) throw new Error(`Runde ${n}: ${min}`);
   }
 });
 test("Runde zählt nur meine Routinen, keine Nachträge", () => {
@@ -243,13 +248,13 @@ test("Abzeichen: Frühaufsteher und Nachteule nur bei Routinen am selben Tag", (
   eq(badge([full("A", "2027-01-01", { created_at: "2027-01-04T06:00:00" })], "frueh").done, false);
 });
 test("Jedes Abzeichen hat Name und Text", () => eq(BADGES.every((b) => b.id && b.name && b.text), true));
-test("Kurz-Routine: etwa 8 Minuten, alle Regionen, 30 s je Seite", () => {
-  const list = routineList("kurz");
-  const sec = buildPhases(list).reduce((a, p) => a + p.seconds, 0);
-  if (sec < 420 || sec > 570) throw new Error(`${sec} s`);
-  eq([...new Set(list.map((e) => e.region))].sort(), ["beine", "huefte", "nacken", "rumpf"]);
-  eq(list.filter((e) => e.sided).every((e) => e.seconds === 30), true);
-  eq(exercises.find((e) => e.id === "hueftbeuger").seconds, 45);
+test("Kurz-Routine: fünf Gruppen, einseitig höchstens 45 s", () => {
+  for (let n = 0; n < 3; n++) {
+    const list = routineList("kurz", n);
+    eq(list.map((e) => e.slot), ["aufwaermen", "brust", "hueftbeuger", "beinrueckseite", "gesaess"]);
+    eq(list.filter((e) => e.sided).every((e) => e.seconds <= 45), true);
+  }
+  eq(exercises.find((e) => e.id === "hueftbeuger").seconds, 60);
 });
 test("Einstellungen: längere Haltezeit und Vorbereitungszeit", () => {
   const p = buildPhases(routineList(), 1, { extra: 15, prep: 5 });

@@ -3,7 +3,7 @@ import { SLOTS } from "./exercises.js";
 export const PREP = 10;
 export const SWITCH = 5;
 
-const SHORT = ["aufwaermen", "nacken", "brust", "hueftbeuger", "beinrueckseite", "gesaess", "ausklang"];
+const SHORT = ["aufwaermen", "brust", "hueftbeuger", "beinrueckseite", "gesaess"];
 
 export const ROUTINES = {
   voll: { id: "voll", title: "Ganzkörper-Routine", slots: SLOTS.map((s) => s.id) },
@@ -11,13 +11,13 @@ export const ROUTINES = {
 };
 
 // Die Übungen einer Einheit. `round` = Zahl der schon gemachten Routinen: Jede Muskelgruppe
-// rückt pro Einheit eine Variante weiter, nach sechs Einheiten beginnt es von vorn.
+// rückt pro Einheit eine Variante weiter, nach drei Einheiten beginnt es von vorn.
 export function routineList(key = "voll", round = 0) {
   return ROUTINES[key].slots.map((id) => {
     const { variants } = SLOTS.find((s) => s.id === id);
     const e = variants[round % variants.length];
-    // Kurz-Routine: einseitige Übungen nur 30 s je Seite
-    return key === "kurz" && e.sided ? { ...e, seconds: 30 } : e;
+    // Kurz-Routine: einseitige Übungen höchstens 45 s je Seite
+    return key === "kurz" && e.sided ? { ...e, seconds: Math.min(e.seconds, 45) } : e;
   });
 }
 
